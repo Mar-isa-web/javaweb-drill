@@ -17,6 +17,16 @@
   body { margin:0; padding:20px 14px 48px; background:var(--background); color:var(--foreground);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
     font-size:15px; line-height:1.6; -webkit-text-size-adjust:100%; }
+  @media (max-width: 480px) {
+    body { padding:14px 10px 36px; font-size:14.5px; }
+    h1 { font-size:20px; }
+    .qtext { font-size:15px; }
+    .opt { font-size:14.5px; padding:9px 10px; }
+    .btn { min-height:48px; }
+    .card { padding:12px; }
+    .tb { font-size:12px; }
+    pre { font-size:11.5px; }
+  }
   h1 { font-size:22px; margin:4px 0 2px; }
   h2 { font-size:17px; margin:0 0 10px; }
   .sub { color:var(--dim); font-size:13px; margin:0 0 16px; }
@@ -49,11 +59,13 @@
   .review .no { color:var(--dim); font-size:13px; margin:14px 0 4px; }
   .review .ans { color:var(--green); }
   .review .bad { color:var(--red); }
-  .tb { border-collapse:collapse; width:100%; font-size:13px; margin:8px 0; }
+  .tb { border-collapse:collapse; width:100%; min-width:480px; font-size:13px; margin:8px 0; }
   .tb th, .tb td { border:1px solid var(--border); padding:4px 7px; text-align:left; vertical-align:top; }
   .tb th { background:var(--muted); }
   pre { background:#101317; border:1px solid var(--border); border-radius:8px; padding:8px 10px;
-    font-family:Consolas,monospace; font-size:12.5px; overflow:auto; white-space:pre; color:#d6dbe2; margin:8px 0; }
+    font-family:Consolas,monospace; font-size:12.5px; overflow-x:auto; white-space:pre-wrap;
+    word-break:break-word; color:#d6dbe2; margin:8px 0; }
+  #s-ans { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   #s-ans p { margin:6px 0; }
   #s-ans ul { margin:6px 0 6px 18px; padding:0; }
   #s-marks { display:flex; gap:10px; }
