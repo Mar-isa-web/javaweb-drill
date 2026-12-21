@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>javaweb模拟题</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { color-scheme: dark; }
+  :root {
+    --background:#15171b; --foreground:#e8eaee;
+    --card:#1e2126; --muted:#2a2e35; --border:#343941;
+    --green:#3ecf8e; --red:#f87171; --dim:#a2aab6;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:20px 14px 48px; background:var(--background); color:var(--foreground);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.6; -webkit-text-size-adjust:100%; }
+  h1 { font-size:22px; margin:4px 0 2px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  .sub { color:var(--dim); font-size:13px; margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin:10px 0; }
+  .btn { display:block; width:100%; min-height:46px; margin:10px 0; padding:10px 14px; border-radius:10px;
+    border:1px solid var(--border); background:var(--card); color:var(--foreground);
+    font-size:15px; text-align:left; cursor:pointer; }
+  .btn:active { background:var(--muted); }
+  .btn.primary { background:var(--foreground); color:var(--background); font-weight:600; text-align:center; border:none; }
+  .btn.center { text-align:center; }
+  .chips { display:flex; gap:8px; margin:12px 0; }
+  .chip { flex:1; text-align:center; padding:8px 4px; border:1px solid var(--border); border-radius:10px;
+    color:var(--dim); font-size:14px; cursor:pointer; }
+  .chip.active { color:var(--foreground); border-color:var(--foreground); font-weight:600; }
+  .opt { display:block; width:100%; margin:8px 0; padding:10px 12px; border-radius:10px; text-align:left;
+    border:1px solid var(--border); background:var(--card); color:var(--foreground); font-size:15px; cursor:pointer; line-height:1.5; }
+  .opt.judge { min-height:56px; font-size:17px; text-align:center; font-weight:600; }
+  .opt.right { border-color:var(--green); color:var(--green); }
+  .opt.wrong { border-color:var(--red); color:var(--red); }
+  .opt.dimmed { opacity:.55; }
+  .opt:disabled { cursor:default; }
+  .tip { border-left:3px solid var(--border); padding:8px 10px; margin:12px 0; color:var(--dim); font-size:14px; white-space:pre-wrap; }
+  .tag { display:inline-block; font-size:12px; color:var(--dim); border:1px solid var(--border); border-radius:6px; padding:1px 8px; margin-bottom:8px; }
+  .qtext { font-size:16px; margin:6px 0 12px; white-space:pre-wrap; }
+  .bar { height:6px; background:var(--muted); border-radius:3px; overflow:hidden; margin:10px 0; }
+  .bar i { display:block; height:100%; background:var(--green); }
+  .meta { display:flex; justify-content:space-between; color:var(--dim); font-size:13px; }
+  .back { background:none; border:none; color:var(--dim); font-size:14px; padding:0; margin:0 0 6px; cursor:pointer; }
+  .stat { color:var(--dim); font-size:13px; margin-top:14px; }
+  .review .no { color:var(--dim); font-size:13px; margin:14px 0 4px; }
+  .review .ans { color:var(--green); }
+  .review .bad { color:var(--red); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- 首页 -->
+<section id="home">
+  <h1>javaweb模拟题</h1>
+  <p class="sub">Servlet · JSP · 会话 · JavaBean · MVC · JDBC ｜ 111 题（单选 68 · 判断 43）</p>
+  <div class="chips" id="mods">
+    <div class="chip active" data-m="all">全部 111</div>
+    <div class="chip" data-m="choice">单选 68</div>
+    <div class="chip" data-m="judge">判断 43</div>
+  </div>
+  <button class="btn primary" id="b-practice">开始刷题</button>
+  <button class="btn" id="b-sim">模拟测试 · 抽 20 题 / 15 分钟</button>
+  <button class="btn" id="b-wrong">错题重刷</button>
+  <button class="btn" id="b-browse">背题速览</button>
+  <div class="stat" id="stat"></div>
+</section>
+
+<!-- 刷题/模拟 -->
+<section id="quiz" hidden>
+  <button class="back" id="q-back">‹ 返回</button>
+  <div class="meta"><span id="q-pos">1 / 1</span><span id="q-timer"></span></div>
+  <div class="bar"><i id="q-bar" style="width:0%"></i></div>
+  <div class="card">
+    <span class="tag" id="q-tag"></span>
+    <div class="qtext" id="q-text"></div>
+    <div id="q-opts"></div>
+    <div class="tip" id="q-tip" hidden></div>
+  </div>
+  <button class="btn primary center" id="q-next" hidden>下一题</button>
+  <button class="btn center" id="q-submit" hidden>交卷</button>
+</section>
+
+<!-- 成绩 -->
+<section id="result" hidden>
+  <h2>成绩</h2>
+  <div class="card" id="r-score"></div>
+  <div id="r-review"></div>
+  <button class="btn center" id="r-home">返回首页</button>
+</section>
+
+<!-- 背题 -->
+<section id="browse" hidden>
+  <button class="back" id="b-back">‹ 返回</button>
+  <h2>背题速览 · <span id="b-count"></span></h2>
+  <div id="b-list"></div>
+</section>
+
+<script id="jw-data">
+// ===== 单选题（68）=====
+var JW_CHOICE = [
+ { id:'c1', tag:'Tomcat', q:'Tomcat 默认监听的 HTTP 端口号是（　）。', opts:['80','8080','8009','3306'], ans:1,
+   tip:'Tomcat 在 conf/server.xml 的 <Connector port="8080" .../> 中配置默认端口；80 是 HTTP 协议的默认端口，8009 是 AJP 连接器端口，3306 是 MySQL 的默认端口。' },
+ { id:'c2', tag:'B/S', q:'下列关于 B/S 架构的说法中，错误的是（　）。', opts:['客户端只需浏览器，无需安装专门的客户端软件','系统的升级维护只需更新服务器端程序','B/S 架构的页面都是静态页面，无法呈现动态内容','B/S 架构对网络的依赖性较强'], ans:2,
+   tip:'B/S（Browser/Server，浏览器/服务器）架构通过 JSP、Servlet 等服务器端程序可以生成动态内容；其不足主要是依赖网络、服务器压力大、交互性不如 C/S。' },
+ { id:'c3', tag:'Tomcat', q:'Tomcat 安装目录中，存放启动、关闭脚本（如 startup.bat、shutdown.bat）的目录是（　）。', opts:['conf','lib','webapps','bin'], ans:3,
+   tip:'bin 存放可执行脚本；conf 存放 server.xml、web.xml 等配置文件；lib 存放 Tomcat 运行所需的 jar 包；webapps 是 Web 应用的发布目录。' },
+ { id:'c4', tag:'WEB-INF', q:'在 JavaWeb 项目中，希望浏览器能够通过 URL 直接访问的资源（如 HTML、图片、CSS）应放在（　）。', opts:['Web 应用的根目录（如 web 目录）或其下 WEB-INF 之外的子目录中','WEB-INF 目录下','WEB-INF/classes 目录下','WEB-INF/lib 目录下'], ans:0,
+   tip:'WEB-INF 及其子目录对客户端是"私有"的，浏览器无法直接访问其中的文件；只有放在 Web 应用根目录下（WEB-INF 之外）的资源才能被直接访问。' },
+ { id:'c5', tag:'HTTP', q:'HTTP 响应状态码中，表示"请求的资源不存在"的是（　）。', opts:['200','302','404','500'], ans:2,
+   tip:'200 表示请求成功；302 表示重定向；404 表示资源未找到；500 表示服务器内部错误。' },
+ { id:'c6', tag:'HTTP', q:'关于 HTTP 协议，下列说法正确的是（　）。', opts:['HTTP 是有状态的应用层协议，服务器能自动记住每个客户端','HTTP 是无状态的应用层协议，每次请求相互独立','HTTP 是面向连接的传输层协议','HTTP 协议的默认端口号是 8080'], ans:1,
+   tip:'HTTP 是应用层的无状态协议，服务器不会保存客户端的状态，所以需要用 Cookie/Session 等会话技术来保存用户状态；HTTP 的默认端口为 80。' },
+ { id:'c7', tag:'生命周期', q:'在 Servlet 的生命周期中，会被容器多次调用的方法是（　）。', opts:['service()','init()','destroy()','构造方法'], ans:0,
+   tip:'init() 只在创建后调用一次，destroy() 只在销毁前调用一次；每次客户端请求到来时，容器都会调用一次 service()，再由它根据请求方式分派到 doGet()、doPost() 等方法。' },
+ { id:'c8', tag:'继承链', q:'HttpServlet 直接继承的父类是（　）。', opts:['Servlet','ServletConfig','Object','GenericServlet'], ans:3,
+   tip:'继承关系为：HttpServlet → GenericServlet → Object；GenericServlet 实现了 Servlet、ServletConfig、Serializable 接口。' },
+ { id:'c9', tag:'注解配置', q:'使用注解方式把 Servlet 映射到路径 /hello，写法正确的是（　）。', opts:['@ServletMapping("/hello")','@WebServlet(url="/hello")','@WebServlet("/hello")','@Mapping("/hello")'], ans:2,
+   tip:'@WebServlet 用于指定路径的属性是 value（默认属性，可省略属性名）和 urlPatterns，没有 url 属性；该注解需要 Servlet 3.0 及以上版本（Tomcat 7 及以上）支持。' },
+ { id:'c10', tag:'web.xml', q:'在 web.xml 中配置 Servlet 时，<url-pattern>/demo</url-pattern> 应写在哪个标签内部？（　）', opts:['<servlet>','<servlet-mapping>','<servlet-name>','<servlet-class>'], ans:1,
+   tip:'<servlet> 标签用于注册 Servlet（包含 <servlet-name>、<servlet-class>）；<servlet-mapping> 标签用于配置映射关系（包含同名的 <servlet-name> 和 <url-pattern>）。' },
+ { id:'c11', tag:'url-pattern', q:'下列 url-pattern 的写法中，属于"扩展名匹配"的是（　）。', opts:['*.do','/user/list','/user/*','/*'], ans:0,
+   tip:'/user/list 是精确匹配；/user/*、/* 是路径匹配；以 *. 开头的 *.do 是扩展名匹配，不能与路径写在一起（如 /user/*.do 是非法的）。' },
+ { id:'c12', tag:'请求方式', q:'一个表单以 POST 方式提交到某 Servlet，而该 Servlet 只重写了 doGet() 方法，运行结果是（　）。', opts:['正常执行 doGet() 方法','自动改为执行 doPut() 方法','服务器返回 404 错误','服务器返回 405（请求方式不被支持）错误'], ans:3,
+   tip:'HttpServlet 的 service() 会根据请求方式调用 doPost()，未重写的 doPost() 默认返回 405 错误（HTTP method POST is not supported by this URL）。若以 GET 方式提交则会正常执行 doGet()。' },
+ { id:'c13', tag:'实例模型', q:'关于 Servlet 实例，下列说法正确的是（　）。', opts:['每次请求都会创建一个新的 Servlet 实例','Servlet 对象由程序员在代码中通过 new 创建','一个 Servlet 类在容器中通常只创建一个实例，由多个线程共享处理请求','Servlet 实例在每次响应完成后立即被销毁'], ans:2,
+   tip:'Servlet 实例由容器创建和管理，是"单实例多线程"模式。因此应避免在 Servlet 中使用可修改的成员变量来保存与某个用户相关的数据，否则会出现线程安全问题。' },
+ { id:'c14', tag:'load-on-startup', q:'要让 Servlet 在服务器启动时就完成创建和初始化，应在 web.xml 的 <servlet> 标签内添加（　）。', opts:['<async-supported>true</async-supported>','<load-on-startup>1</load-on-startup>','<welcome-file>1</welcome-file>','<run-at-startup>1</run-at-startup>'], ans:1,
+   tip:'<load-on-startup> 的值为 0 或正整数时，容器在启动时加载并初始化该 Servlet，数值越小优先级越高；不配置时，Servlet 默认在第一次被访问时创建。' },
+ { id:'c15', tag:'web.xml', q:'在 web.xml 中，<servlet> 标签与 <servlet-mapping> 标签之间依靠哪个标签建立关联？（　）', opts:['<servlet-name>','<servlet-class>','<url-pattern>','<display-name>'], ans:0,
+   tip:'两处的 <servlet-name> 必须相同，容器通过它找到 <servlet> 中对应的 Servlet 全类名，从而把 url-pattern 与该 Servlet 类关联起来。' },
+ { id:'c16', tag:'取参数', q:'要获取表单中名为 username 的文本框提交的单个值，正确的方法是（　）。', opts:['request.getAttribute("username")','request.getParameterValues("username")','request.getParameterNames("username")','request.getParameter("username")'], ans:3,
+   tip:'getParameter(String) 返回 String；getParameterValues(String) 返回 String[]（用于复选框等同名的多个值）；getParameterNames() 无参数，返回所有参数名的枚举；getAttribute() 获取服务器设置的属性。' },
+ { id:'c17', tag:'取参数', q:'表单中有多个同名复选框（name="hobby"），要获取全部被选中的值，应调用（　）。', opts:['request.getParameter("hobby")','request.getAttribute("hobby")','request.getParameterValues("hobby")','request.getParameters("hobby")'], ans:2,
+   tip:'同名多个参数值需用 getParameterValues()，返回字符串数组，可用循环遍历；getParameter() 在同名多值时只返回其中一个值（一般为第一个）。' },
+ { id:'c18', tag:'请求转发', q:'在 Servlet 中实现请求转发到 /show.jsp，写法正确的是（　）。', opts:['response.sendRedirect("/show.jsp")','request.forward("/show.jsp")','response.getRequestDispatcher("/show.jsp").forward(request, response)','request.getRequestDispatcher("/show.jsp").forward(request, response)'], ans:3,
+   tip:'请求转发通过 request.getRequestDispatcher("路径") 获得 RequestDispatcher 对象，再调用 forward(request, response)；A 是重定向；response 对象没有 getRequestDispatcher() 方法，request 对象也没有 forward() 方法。' },
+ { id:'c19', tag:'重定向', q:'下列关于重定向（sendRedirect）的说法中，错误的是（　）。', opts:['浏览器地址栏会变为目标资源的 URL','整个过程中浏览器发出了两次请求','可以重定向到任意外部网址','重定向前后共享同一个 request 对象，数据不会丢失'], ans:3,
+   tip:'重定向由浏览器发起第二次请求，会产生新的 request 对象，原 request 中的数据会丢失，因此不能共享 request 域数据。' },
+ { id:'c20', tag:'请求转发', q:'下列关于请求转发（forward）的说法中，正确的是（　）。', opts:['只有一次请求，转发前后共享同一个 request 对象','由浏览器负责完成跳转，地址栏会改变','转发后无法通过 getParameter() 获取表单数据','可以转发到互联网上任意外部网址'], ans:0,
+   tip:'转发在服务器内部完成，浏览器只发出一次请求，地址栏不变；由于是同一个 request，既能 getParameter() 也能 getAttribute()；转发只能访问本 Web 应用（同一容器）内的资源。' },
+ { id:'c21', tag:'响应编码', q:'在 Servlet 中向页面输出中文且不出现乱码，应在获取 PrintWriter 之前调用（　）。', opts:['response.setHeader("Pragma", "no-cache")','response.setContentType("text/html;charset=UTF-8")','request.setCharacterEncoding("UTF-8")','response.setStatus(200)'], ans:1,
+   tip:'setContentType("text/html;charset=UTF-8") 同时设置了响应的 MIME 类型和字符编码（也可用 setCharacterEncoding()），必须在 getWriter() 之前调用；request.setCharacterEncoding() 用于解决读取请求参数的乱码，与输出无关。' },
+ { id:'c22', tag:'取值方法', q:'关于 getParameter() 与 getAttribute() 的区别，下列说法正确的是（　）。', opts:['两者的返回类型都是 String','getParameter() 用于获取服务器端通过 setAttribute() 保存的数据','getAttribute() 只能获取客户端提交的表单数据','getParameter() 获取客户端提交的参数并返回 String；getAttribute() 获取服务器设置的属性并返回 Object'], ans:3,
+   tip:'getParameter() 读取的是表单或 URL 中提交的数据，只能读、返回 String；getAttribute() 读取的是服务器端用 setAttribute() 存入域对象的数据，返回 Object，可以是任意类型的对象。' },
+ { id:'c23', tag:'请求编码', q:'处理 POST 方式提交的表单中文乱码，应在调用 getParameter() 之前执行（　）。', opts:['response.setCharacterEncoding("UTF-8")','response.setContentType("UTF-8")','request.setContentType("UTF-8")','request.setCharacterEncoding("UTF-8")'], ans:3,
+   tip:'request.setCharacterEncoding("UTF-8") 设置请求体的解码编码，只对 POST 有效，且必须在第一次调用 getParameter() 之前；GET 方式的乱码则需修改 Tomcat 的 server.xml（Connector 加 URIEncoding="UTF-8"，Tomcat 8 起默认就是 UTF-8）或手工转码。' },
+ { id:'c24', tag:'会话', q:'关于 Cookie 与 Session，下列说法错误的是（　）。', opts:['Cookie 比 Session 更安全，因为它不占用服务器内存','Cookie 信息保存在客户端浏览器','Session 信息保存在服务器端','Session 通常依靠名为 JSESSIONID 的 Cookie 来识别用户'], ans:0,
+   tip:'Cookie 保存在客户端，用户可以看到、修改或禁用，安全性较差；Session 保存在服务器端，相对更安全，但占用服务器资源。"不占用内存"并不是"更安全"的理由。' },
+ { id:'c25', tag:'Session', q:'获取当前用户的 Session，如果不存在则创建一个新的，正确的方法是（　）。', opts:['request.getSession(false)','new HttpSession()','request.getSession()','response.getSession()'], ans:2,
+   tip:'getSession() 等价于 getSession(true)，有则返回、无则创建；getSession(false) 在没有 Session 时返回 null；HttpSession 是接口，不能 new；response 对象没有 getSession() 方法。' },
+ { id:'c26', tag:'Cookie', q:'要让 Cookie 在客户端保存 1 天，正确的方法是（　）。', opts:['cookie.setMaxAge(24)','cookie.setMaxAge(86400)','cookie.setAge(86400)','cookie.setTimeout(1)'], ans:1,
+   tip:'setMaxAge(int seconds) 的参数单位为秒，1 天 = 60×60×24 = 86400 秒；默认值为 -1（会话级 Cookie，浏览器关闭即失效）；值为 0 表示删除该 Cookie。' },
+ { id:'c27', tag:'Session', q:'Tomcat 中 Session 的默认不活动超时时间是（　）。', opts:['10 分钟','20 分钟','60 分钟','30 分钟'], ans:3,
+   tip:'Tomcat 的 conf/web.xml 中配置 <session-timeout>30</session-timeout>（单位为分钟）；可在本应用的 web.xml 中用 <session-config> 修改，或在程序中调用 setMaxInactiveInterval(int seconds)（单位为秒）。' },
+ { id:'c28', tag:'Session', q:'要删除 Session 中名为 user 的属性，应调用（　）。', opts:['session.removeAttribute("user")','session.deleteAttribute("user")','session.remove("user")','session.invalidate("user")'], ans:0,
+   tip:'removeAttribute(String name) 删除指定属性；invalidate() 无参数，用于销毁整个 Session；deleteAttribute()、remove() 方法不存在。' },
+ { id:'c29', tag:'Cookie', q:'要把 Cookie 写回（发送给）客户端浏览器，应调用（　）。', opts:['response.setCookie(cookie)','request.addCookie(cookie)','response.addCookie(cookie)','response.writeCookie(cookie)'], ans:2,
+   tip:'发送 Cookie 用 response.addCookie(Cookie)；读取 Cookie 用 request.getCookies()，返回 Cookie[] 数组，需要遍历并比对 getName() 找到目标 Cookie。' },
+ { id:'c30', tag:'JSP语法', q:'JSP 页面中，用于声明全局变量（成员变量）和全局方法的脚本元素是（　）。', opts:['<% %>','<%! %>','<%= %>','<%-- --%>'], ans:1,
+   tip:'<%! %>（声明）中的内容会被翻译到 Servlet 类的成员位置；<% %>（脚本片段）中的内容翻译到 _jspService() 方法内部，其中定义的变量是局部变量；<%= %> 用于输出表达式；<%-- --%> 是 JSP 注释。' },
+ { id:'c31', tag:'JSP语法', q:'JSP 表达式 <%= expr %> 等价于（　）。', opts:['<%! out.print(expr); %>','<% String expr; %>','<%-- expr --%>','<% out.print(expr); %>'], ans:3,
+   tip:'表达式的值会被翻译成 out.print(expr) 输出到页面；表达式末尾不能加分号。' },
+ { id:'c32', tag:'JSP注释', q:'下列注释中，不会被发送到客户端浏览器的是（　）。', opts:['<%-- 注释内容 --%>','<!-- 注释内容 -->','两者都会被发送','两者都不会被发送'], ans:0,
+   tip:'JSP 注释 <%-- --%> 只存在于 JSP 源文件中，翻译时被忽略；HTML 注释 <!-- --> 会作为页面内容发送到客户端（浏览器不显示，但"查看源代码"可见）。' },
+ { id:'c33', tag:'JSP原理', q:'JSP 页面第一次被访问时的执行过程是（　）。', opts:['由浏览器直接解释执行 JSP 页面','先翻译为 .class 文件，再翻译为 .java 文件，最后执行','先翻译为 .java（Servlet 源码）文件，再编译为 .class 文件，最后执行','直接作为 HTML 文件返回给浏览器'], ans:2,
+   tip:'JSP 的本质是 Servlet：容器先把 JSP 翻译成 Java 源文件（work 目录下），再编译成字节码并加载执行，输出 HTML 响应。因此第一次访问较慢，之后直接执行已编译的类。' },
+ { id:'c34', tag:'JSP生命周期', q:'JSP 生命周期中，每次客户端请求时都会被调用的方法是（　）。', opts:['jspInit()','_jspService()','jspDestroy()','destroy()'], ans:1,
+   tip:'jspInit() 只在初始化时执行一次，jspDestroy() 只在销毁时执行一次，_jspService() 负责处理每次请求，不能被重写。' },
+ { id:'c35', tag:'page指令', q:'在 page 指令中设置页面内容类型为 HTML、编码为 UTF-8，并导入 java.util 包，写法正确的是（　）。', opts:['<%@ page contentType="text/html;charset=UTF-8" import="java.util.*" %>','<%@ include contentType="text/html;charset=UTF-8" import="java.util.*" %>','<%@ page type="text/html;charset=UTF-8" package="java.util.*" %>','<%@ taglib contentType="text/html;charset=UTF-8" import="java.util.*" %>'], ans:0,
+   tip:'指令格式为 <%@ 指令名 属性="值" %>；page 指令用 contentType 设置响应类型与编码，用 import 导入包；include 指令只有 file 属性，taglib 指令只有 uri 和 prefix 属性。' },
+ { id:'c36', tag:'include', q:'关于 <%@ include file="a.jsp" %> 与 <jsp:include page="a.jsp" /> 的区别，下列说法正确的是（　）。', opts:['前者在运行时动态包含，后者在翻译时静态包含','两者完全等价，可以随意互换','前者只能包含 HTML 文件，后者只能包含 JSP 文件','前者在翻译阶段静态包含（与当前页面合并为一个 Servlet），后者在运行阶段动态包含'], ans:3,
+   tip:'include 指令是静态包含，在翻译时把被包含文件的内容合并进来，生成一个 Servlet，两个文件中不能有重名的变量声明；<jsp:include> 是动态包含，运行时才把目标资源的输出包含进来，各页面独立编译，并且可以用 <jsp:param> 传递参数。' },
+ { id:'c37', tag:'errorPage', q:'page 指令中，用于指定当前页面发生异常（未被捕获）时转向的错误处理页面的属性是（　）。', opts:['isErrorPage','exceptionPage','errorPage','error'], ans:2,
+   tip:'<%@ page errorPage="error.jsp" %> 指定出错时转向的页面；错误处理页面本身需设置 <%@ page isErrorPage="true" %>，才能使用 exception 内置对象获取异常信息。' },
+ { id:'c38', tag:'page指令', q:'page 指令中 contentType 属性与 pageEncoding 属性的区别是（　）。', opts:['contentType 设置响应的 MIME 类型和字符编码，pageEncoding 设置 JSP 源文件本身的编码','两者完全等价','contentType 设置源文件编码，pageEncoding 设置响应编码','pageEncoding 只对被静态包含的文件有效'], ans:0,
+   tip:'pageEncoding 告诉容器用哪种编码读取 JSP 源文件；contentType 设置响应的 MIME 类型与编码（如 text/html;charset=UTF-8）。若只写 contentType 且带有 charset，该编码也会作为页面编码使用。' },
+ { id:'c39', tag:'动作元素', q:'使用 JSP 动作元素把请求转发到 login.jsp，并传递参数 action=login，写法正确的是（　）。', opts:['<jsp:forward page="login.jsp" param="action" value="login" />','<jsp:redirect page="login.jsp"><jsp:param name="action" value="login" /></jsp:redirect>','<jsp:forward url="login.jsp"><jsp:param action="login" /></jsp:forward>','<jsp:forward page="login.jsp"><jsp:param name="action" value="login" /></jsp:forward>'], ans:3,
+   tip:'<jsp:forward page="目标页" /> 实现请求转发，等价于 request.getRequestDispatcher().forward()；需要传参时用子标签 <jsp:param name="参数名" value="参数值" />，目标页面用 request.getParameter() 获取。' },
+ { id:'c40', tag:'内置对象', q:'JSP 的 9 个内置对象中，类型为 JspWriter 的对象是（　）。', opts:['response','out','page','config'], ans:1,
+   tip:'out 是 JspWriter 类型，常用方法有 print()、println()、write()、flush()、clear()；response 是 HttpServletResponse 类型；page 是 Object 类型；config 是 ServletConfig 类型。' },
+ { id:'c41', tag:'作用域', q:'下列 JSP 内置对象中，作用范围（作用域）最大的是（　）。', opts:['pageContext','request','application','session'], ans:2,
+   tip:'四个域对象的作用范围由小到大为：pageContext（当前页面）< request（一次请求）< session（一次会话）< application（整个 Web 应用，所有用户共享）。' },
+ { id:'c42', tag:'内置对象', q:'JSP 内置对象中，代表当前 JSP 页面本身（即翻译后的 Servlet 实例，相当于 this）的对象是（　）。', opts:['page','pageContext','config','exception'], ans:0,
+   tip:'page 的类型是 Object，就是当前 JSP 对应的 Servlet 对象本身；pageContext 是页面上下文，可获取其他所有内置对象；config 是 ServletConfig；exception 是异常对象。' },
+ { id:'c43', tag:'application', q:'要在整个 Web 应用范围内让所有用户共享一份数据（如网站访问次数），应把数据存入哪个对象？（　）', opts:['pageContext','request','session','application'], ans:3,
+   tip:'application（ServletContext）在整个应用生命周期内唯一，所有用户、所有 Servlet 和 JSP 共享，用 setAttribute()/getAttribute() 存取数据。' },
+ { id:'c44', tag:'exception', q:'JSP 内置对象中，只能在使用了 <%@ page isErrorPage="true" %> 的页面中直接使用的对象是（　）。', opts:['config','exception','page','out'], ans:1,
+   tip:'exception 对象的类型是 Throwable，只有被指定为错误处理页面（isErrorPage="true"）的 JSP 才能使用它，常用方法有 getMessage()、printStackTrace()。' },
+ { id:'c45', tag:'EL', q:'EL 表达式的语法格式是（　）。', opts:['#{表达式}','<%= 表达式 %>','${表达式}','@(表达式)'], ans:2,
+   tip:'EL（Expression Language，表达式语言）的格式为 ${表达式}，例如 ${user.name}；B 是 JSP 表达式脚本元素。' },
+ { id:'c46', tag:'EL', q:'在 EL 中，要明确地从 session 范围获取属性 user，应写为（　）。', opts:['${sessionScope.user}','${session.user}','${user.session}','${param.user}'], ans:0,
+   tip:'EL 的四个隐含对象 pageScope、requestScope、sessionScope、applicationScope 用于指定查找范围；param 用于获取请求参数。' },
+ { id:'c47', tag:'表单', q:'<form> 标签中，用于指定表单数据提交目的地 URL 的属性是（　）。', opts:['name','method','action','id'], ans:2,
+   tip:'action 的属性值就是表单提交的目标 URL（如 action="login"）；method 指定提交方式（get 或 post）。' },
+ { id:'c48', tag:'表单', q:'关于表单的 GET 与 POST 提交方式，下列说法错误的是（　）。', opts:['<form> 标签不写 method 属性时，默认以 POST 方式提交','GET 提交的参数附在 URL 之后，在地址栏可见','POST 提交的参数放在请求体中','GET 提交的数据长度受 URL 长度限制，POST 理论上不受此限制'], ans:0,
+   tip:'不写 method 时默认是 GET。GET 参数明文出现在地址栏，安全性差、长度有限，可被收藏和缓存；POST 参数在请求体中，相对安全、数据量大，对应 Servlet 的 doPost() 方法。' },
+ { id:'c49', tag:'表单', q:'要定义一个密码输入框，提交时的参数名为 pwd，写法正确的是（　）。', opts:['<input type="text" id="pwd" />','<password name="pwd"></password>','<input name="password" type="pwd" />','<input type="password" name="pwd" />'], ans:3,
+   tip:'用 <input type="password">，输入内容显示为圆点；服务器端靠 name 属性获取参数值（request.getParameter("pwd")），所以 name 不能省略。' },
+ { id:'c50', tag:'表单', q:'一组单选按钮（radio）要求 name 属性值相同，目的是（　）。', opts:['让每个单选按钮以不同的参数名提交','使它们成为一组，只能选中其中一个，并以该名称提交被选中项的 value','便于统一设置样式','让服务器能同时接收到多个选中值'], ans:1,
+   tip:'同名的 radio 构成一组，具有互斥性，提交时只提交被选中项的 value；服务器用 request.getParameter("组名") 获取。' },
+ { id:'c51', tag:'JavaBean', q:'按照 JavaBean 的编写规范，下列说法错误的是（　）。', opts:['类必须声明为 public，并放在包中','必须提供 public 的无参构造方法','属性必须声明为 public，以便外部直接访问','属性一般声明为 private，并提供 public 的 getter/setter 方法'], ans:2,
+   tip:'JavaBean 遵循封装原则，属性应为 private，通过公有的 getXxx()/setXxx() 方法访问；公共无参构造方法是 <jsp:useBean> 创建对象的前提。' },
+ { id:'c52', tag:'JavaBean', q:'<jsp:setProperty name="user" property="*" /> 的作用是（　）。', opts:['把请求参数中与 user 对象属性同名的参数值自动赋给对应属性','把 user 对象的所有属性值清空','把 user 对象保存到 session 范围','输出 user 对象的所有属性值'], ans:0,
+   tip:'property="*" 表示按名称匹配：请求参数名与 Bean 属性名相同的，自动调用对应的 setXxx() 赋值（并自动完成类型转换）。注意此时不能写 value 属性。' },
+ { id:'c53', tag:'JavaBean', q:'<jsp:useBean id="user" class="com.bean.User" scope="session" /> 中，id 属性表示（　）。', opts:['Bean 的完整类名','Bean 所在的包名','Bean 对象的某个属性名','Bean 对象在指定范围内使用的引用名（变量名）'], ans:3,
+   tip:'id 是创建（或查找到）的 Bean 对象的引用名，同时作为存入 scope 范围的属性名；class 指定完整类名；scope 指定作用范围，默认为 page。' },
+ { id:'c54', tag:'JavaBean', q:'<jsp:getProperty name="user" property="username" /> 的作用是（　）。', opts:['调用 user.setUsername() 设置属性值','调用 user.getUsername() 并把返回值输出到页面','创建一个名为 user 的 Bean 对象','删除 user 对象的 username 属性'], ans:1,
+   tip:'<jsp:getProperty> 相当于 <%= user.getUsername() %>，name 指定 useBean 中的 id，property 指定要输出的属性名。' },
+ { id:'c55', tag:'MVC', q:'在 MVC 模式中，负责"流程控制"的模块是（　）。', opts:['Model','View','Controller','JavaBean'], ans:2,
+   tip:'MVC 三个模块各司其职：V（View，视图）负责与用户互动/展示；C（Controller，控制器）负责流程控制；M（Model，模型）负责数据存储与业务逻辑。' },
+ { id:'c56', tag:'MVC', q:'在 JSP Model2（MVC）开发模式中，JSP、Servlet、JavaBean 通常分别扮演的角色是（　）。', opts:['视图、模型、控制器','控制器、视图、模型','模型、控制器、视图','视图、控制器、模型'], ans:3,
+   tip:'Model2 中：JSP 只负责显示（View）；Servlet 负责接收请求、调用模型、控制跳转（Controller）；JavaBean 封装数据与业务逻辑（Model）。' },
+ { id:'c57', tag:'Model1', q:'下列关于 Model1 开发模式（JSP + JavaBean）的说法中，正确的是（　）。', opts:['JSP 既负责页面显示，又负责处理请求和控制流程，结构简单但不利于维护','JSP 只负责显示，请求处理全部由 Servlet 完成','Model1 中必须使用 Filter 才能运行','Model1 不属于 JavaWeb 开发模式'], ans:0,
+   tip:'Model1 只有 JSP 和 JavaBean 两层，JSP 中混杂显示代码与大量 Java 逻辑代码，小型项目开发快，但可维护性差、不利于分工；B 描述的是 Model2。' },
+ { id:'c58', tag:'MVC', q:'下列各项中，不属于 MVC 模式优点的是（　）。', opts:['各司其职、分工明确','降低耦合度，便于维护和扩展','减少项目文件数量，使结构更简单','便于团队分工协作，代码可复用'], ans:2,
+   tip:'MVC 的缺点正是增加了文件数量和结构复杂度、开发周期变长；其优点是职责分离、低耦合、易维护扩展、利于分工与复用。' },
+ { id:'c59', tag:'JDBC', q:'JDBC 中，用于管理数据库驱动并获取数据库连接的类是（　）。', opts:['Connection','DriverManager','Statement','ResultSet'], ans:1,
+   tip:'DriverManager 是类（Class.forName() 加载驱动后向它注册），通过 getConnection(url, user, password) 返回 Connection 对象；Connection、Statement、ResultSet 都是接口。' },
+ { id:'c60', tag:'JDBC', q:'要执行 SELECT 查询语句并返回结果集，应调用 Statement 对象的（　）。', opts:['executeQuery()','executeUpdate()','executeInsert()','executeDelete()'], ans:0,
+   tip:'executeQuery() 用于查询，返回 ResultSet；executeUpdate() 用于增、删、改及 DDL 语句，返回受影响的行数；没有 executeInsert()、executeDelete() 方法。' },
+ { id:'c61', tag:'JDBC', q:'Statement 对象 executeUpdate() 方法的返回值是（　）。', opts:['ResultSet 结果集','boolean 类型的值','Connection 对象','受影响的记录条数（int 类型）'], ans:3,
+   tip:'执行 INSERT、UPDATE、DELETE 时返回受影响的行数；执行 DDL 语句（如 CREATE TABLE）时返回 0。' },
+ { id:'c62', tag:'PreparedStatement', q:'使用 PreparedStatement 时，SQL 语句中的参数占位符是（　）。', opts:['%','?','&','@'], ans:1,
+   tip:'PreparedStatement 使用问号 ? 作为占位符，再通过 setString(1, "tom")、setInt(2, 18) 等方法按位置设置参数值。' },
+ { id:'c63', tag:'PreparedStatement', q:'已有 PreparedStatement pstmt = conn.prepareStatement("select * from users where id=?");，为占位符设置整型值 5，正确的是（　）。', opts:['pstmt.setString(0, "5")','pstmt.setInt(0, 5)','pstmt.setInt(1, 5)','pstmt.setValue(1, 5)'], ans:2,
+   tip:'占位符的序号从 1 开始，第一个问号对应序号 1；按参数类型选择 setInt()、setString() 等方法；没有 setValue() 方法。' },
+ { id:'c64', tag:'PreparedStatement', q:'下列关于 PreparedStatement 的说法中，错误的是（　）。', opts:['执行时需要把 SQL 语句作为参数传给 executeQuery()','SQL 被预编译，重复执行时效率更高','能有效防止 SQL 注入攻击','使用 ? 作为占位符，通过 setXxx() 方法设置参数'], ans:0,
+   tip:'创建 PreparedStatement 对象时已经传入了 SQL 语句并完成预编译，所以执行时调用不带参数的 executeQuery() 或 executeUpdate()。' },
+ { id:'c65', tag:'JDBC', q:'下列 JDBC 连接 MySQL 数据库的 URL 中，格式正确的是（　）。', opts:['mysql:jdbc://localhost:3306/mydb','http://localhost:3306/mydb','jdbc://mysql/localhost:3306/mydb','jdbc:mysql://localhost:3306/mydb'], ans:3,
+   tip:'JDBC URL 的基本格式为 jdbc:子协议://主机:端口/数据库名[?参数=值]，MySQL 的子协议为 mysql，默认端口 3306。' },
+ { id:'c66', tag:'Filter', q:'Filter 接口中，用于拦截请求和响应的方法是（　）。', opts:['service()','doFilter()','doGet()','filter()'], ans:1,
+   tip:'Filter 接口有三个方法：init(FilterConfig)、doFilter(ServletRequest, ServletResponse, FilterChain)、destroy()；在 doFilter() 中调用 chain.doFilter(request, response) 表示放行。' },
+ { id:'c67', tag:'Filter', q:'在 Filter 的 doFilter 方法中，如果没有调用 chain.doFilter(request, response)，结果是（　）。', opts:['请求继续到达目标资源','自动重定向到首页','请求被拦截，不会到达后续的 Filter 或目标资源','抛出空指针异常'], ans:2,
+   tip:'FilterChain 负责把请求传给下一个 Filter 或目标资源，不调用 chain.doFilter() 就意味着请求在此被"截断"，可用于登录验证、权限拦截等场景。' },
+ { id:'c68', tag:'EL', q:'JSP 页面中写了 EL 表达式 ${param.username}，该表达式的作用是（　）。', opts:['读取 Session 域中名为 username 的属性值','获取当前页面的访问路径','读取客户端提交的、名称为 username 的请求参数值','获取当前 Web 应用程序的名称'], ans:2,
+   tip:'param 是 EL 的隐含对象，作用相当于 request.getParameter()，用于获取表单或 URL 中提交的请求参数；读取 Session 域中的属性应写 ${sessionScope.username}；若同名参数有多个值，可用 ${paramValues.username} 获取。' }
+];
+
+// ===== 判断题（43）=====
+var JW_JUDGE = [
+ { id:'j1', tag:'JSP与Servlet', q:'JavaWeb 有 JSP 网页和 Servlet 程序两种形式，JSP 在本质上就是 Servlet。', ans:0,
+   tip:'JSP 会被容器翻译成 Servlet 类来执行，两者本质统一，只是编写方式不同。' },
+ { id:'j2', tag:'Tomcat', q:'Tomcat 既可以充当 Web 服务器，也可以充当 Servlet 容器（JSP 容器）。', ans:0,
+   tip:'Tomcat 是一个免费、轻量级的 Web 应用服务器，既能响应静态资源请求（Web 服务器功能），也能运行和管理 Servlet/JSP（容器功能）。' },
+ { id:'j3', tag:'WEB-INF', q:'WEB-INF 目录下的 JSP 文件、class 文件和 jar 包，都可以被浏览器通过 URL 直接访问。', ans:1,
+   tip:'WEB-INF 是安全目录，客户端无法直接请求其中的任何资源；其中的 class 由容器加载，jar 供程序使用，放在其中的 JSP 只能通过请求转发等方式访问。' },
+ { id:'j4', tag:'Tomcat', q:'Tomcat 安装目录下的 conf 目录用于存放配置文件，如 server.xml 和 web.xml。', ans:0,
+   tip:'server.xml 配置端口、虚拟主机等整体参数；web.xml 是 Tomcat 的默认部署描述文件（如默认 Session 超时时间、JSP 的 Servlet 映射等）。' },
+ { id:'j5', tag:'生命周期', q:'Servlet 对象由 Web 容器创建并管理，程序员不需要（也不应该）手动 new 出 Servlet 对象。', ans:0,
+   tip:'Servlet、request、response、session 等都是特殊的类，其实例由容器运行和管理，这正是要重点掌握 Servlet 生命周期的原因。' },
+ { id:'j6', tag:'生命周期', q:'Servlet 的 init() 方法在每次客户端请求时都会被调用一次。', ans:1,
+   tip:'init() 只在 Servlet 创建后调用一次；每次请求调用的是 service() 方法。' },
+ { id:'j7', tag:'web.xml', q:'在 web.xml 中，一个 <servlet-mapping> 标签内只能写一个 <url-pattern>。', ans:1,
+   tip:'一个 <servlet-mapping> 内可以写多个 <url-pattern>，即一个 Servlet 可以映射多个访问路径；但同一个 url-pattern 只能对应一个 Servlet。' },
+ { id:'j8', tag:'配置方式', q:'如果在 web.xml 中配置了某个 Servlet，那么该 Servlet 类上的 @WebServlet 注解就不再生效。', ans:1,
+   tip:'两种配置方式可以共存，都会被容器注册为该 Servlet 的映射；只有当 web.xml 根元素设置 metadata-complete="true" 时，容器才不扫描注解。' },
+ { id:'j9', tag:'service', q:'Servlet 的 service() 方法由容器调用，程序员一般不直接调用它，而是重写 doGet()、doPost() 等方法。', ans:0,
+   tip:'继承 HttpServlet 后，service() 方法会根据请求方式自动分派到 doGet()/doPost() 等方法，通常只需重写这两个（或其中一个）方法。' },
+ { id:'j10', tag:'取参数', q:'request.getParameter() 方法的返回值类型是 String。', ans:0,
+   tip:'getParameter(String name) 返回 String；需要获取同名多个值时用 getParameterValues()，返回 String[]。' },
+ { id:'j11', tag:'重定向', q:'执行 response.sendRedirect() 跳转后，浏览器地址栏不会发生变化。', ans:1,
+   tip:'重定向会让浏览器发出一个新的请求，地址栏显示为新的目标 URL；地址栏不变的是请求转发。' },
+ { id:'j12', tag:'转发重定向', q:'请求转发只能跳转到当前 Web 应用（同一容器）内的资源，而重定向可以跳转到任意外部 URL。', ans:0,
+   tip:'转发由服务器内部完成，request 对象无法跨越到其他应用或外部站点；重定向本质是让浏览器重新访问一个 URL，因此可以是任意外部地址。' },
+ { id:'j13', tag:'转发路径', q:'在 request.getRequestDispatcher("/a.jsp") 中，以 "/" 开头的路径表示当前 Web 应用的根目录。', ans:0,
+   tip:'转发路径以 "/" 开头时相对于应用根目录，如应用名为 myapp，则对应 http://localhost:8080/myapp/a.jsp；而 sendRedirect() 中以 "/" 开头是相对服务器根，通常需要写成 request.getContextPath() + "/a.jsp"。' },
+ { id:'j14', tag:'跳转细节', q:'在 Servlet 中执行了 forward() 或 sendRedirect() 之后，该方法中后面的代码不会继续执行。', ans:1,
+   tip:'跳转语句并不会像 return 那样结束方法，后面的代码仍会执行，所以通常在跳转语句后加上 return，避免发生异常或输出多余内容。' },
+ { id:'j15', tag:'会话', q:'Cookie 保存在服务器端，Session 保存在客户端。', ans:1,
+   tip:'正好相反：Cookie 是客户端会话技术，数据保存在浏览器；Session 是服务器端会话技术，数据保存在服务器。' },
+ { id:'j16', tag:'Session', q:'调用 session.invalidate() 方法可以立即销毁当前 Session。', ans:0,
+   tip:'invalidate() 使 Session 失效并解除其中绑定的所有对象；常用于"安全退出"功能。' },
+ { id:'j17', tag:'Cookie', q:'将 Cookie 的最大存活时间设置为 0（setMaxAge(0)），表示删除该 Cookie。', ans:0,
+   tip:'setMaxAge 的值为正数表示存活相应的秒数；为负数（默认 -1）表示会话级 Cookie，浏览器关闭即删除；为 0 表示通知浏览器立即删除该 Cookie。' },
+ { id:'j18', tag:'Session', q:'用户关闭浏览器后，服务器端对应的 Session 对象会立即被销毁。', ans:1,
+   tip:'关闭浏览器只是丢失了客户端的 JSESSIONID Cookie，服务器端的 Session 仍然存在，直到超时（默认 30 分钟）或被 invalidate() 才会销毁。' },
+ { id:'j19', tag:'JSP原理', q:'JSP 页面在第一次被访问时需要经过翻译和编译，因此速度较慢。', ans:0,
+   tip:'第一次访问时容器要把 JSP 翻译为 .java 并编译为 .class，之后直接使用已编译的类，速度明显加快。' },
+ { id:'j20', tag:'JSP语法', q:'<%! %> 中声明的变量是成员变量，被所有访问该页面的用户（线程）共享。', ans:0,
+   tip:'声明元素中的变量翻译为 Servlet 的实例变量，多个线程共享，存在线程安全问题；<% %> 中的变量是局部变量，每个请求各自一份，相对安全。' },
+ { id:'j21', tag:'JSP语法', q:'JSP 表达式 <%= %> 的末尾必须加分号。', ans:1,
+   tip:'表达式元素末尾不能加分号，如 <%= name %>；它会被翻译成 out.print(name)，加分号会导致翻译错误。' },
+ { id:'j22', tag:'JSP原理', q:'JSP 页面被修改后再次访问时，容器会自动重新翻译和编译。', ans:0,
+   tip:'容器会检测 JSP 文件的修改时间，发现被修改后重新执行翻译、编译过程。' },
+ { id:'j23', tag:'include', q:'<%@ include file="a.jsp" %> 中的 file 属性用于指定被包含文件的路径。', ans:0,
+   tip:'file 属性一般使用相对路径，指向被静态包含的文件（JSP、HTML 等文本文件）。' },
+ { id:'j24', tag:'include', q:'<jsp:include> 动作元素包含的页面与当前页面会被合并翻译成一个 Servlet。', ans:1,
+   tip:'<jsp:include> 是动态包含，被包含页面独立翻译编译为各自的 Servlet，运行时才把输出结果包含进来；合并成一个 Servlet 的是 include 指令。' },
+ { id:'j25', tag:'page指令', q:'在 page 指令中，import 属性可以重复出现，其他属性一般不允许重复。', ans:0,
+   tip:'如 <%@ page import="java.util.*" import="java.text.*" %>，或写在多个 page 指令中；其他属性重复会导致翻译错误。' },
+ { id:'j26', tag:'jsp:forward', q:'<jsp:forward page="a.jsp" /> 与 request.getRequestDispatcher("a.jsp").forward(request, response) 的效果基本相同，都是一次请求。', ans:0,
+   tip:'<jsp:forward> 是请求转发的标签化写法，在服务器内部完成，地址栏不变，共享 request 对象。' },
+ { id:'j27', tag:'内置对象', q:'JSP 内置对象不用定义、不用导入，可以直接在 JSP 页面中使用。', ans:0,
+   tip:'内置对象由容器在翻译时自动创建并提供，共 9 个：request、response、out、session、application、pageContext、config、page、exception。' },
+ { id:'j28', tag:'pageContext', q:'通过 pageContext 对象可以获取到其他 8 个内置对象。', ans:0,
+   tip:'pageContext 提供 getRequest()、getResponse()、getOut()、getSession()、getServletContext()、getServletConfig()、getPage()、getException() 等方法。' },
+ { id:'j29', tag:'request域', q:'使用 request.setAttribute() 保存的数据，在整个会话期间都可以用 request.getAttribute() 取到。', ans:1,
+   tip:'request 域的数据只在本次请求内有效，请求结束即丢失；要在会话期间保存数据应使用 session 域。' },
+ { id:'j30', tag:'取参数', q:'表单中的复选框（name="hobby"）一个都没有选中时，request.getParameterValues("hobby") 返回一个长度为 0 的空数组。', ans:1,
+   tip:'浏览器不会提交未被选中的复选框，因此服务器端得到的是 null；直接对返回值循环遍历会产生 NullPointerException，应先判空。' },
+ { id:'j31', tag:'JavaBean', q:'按照 JavaBean 规范，类中必须提供带参数的构造方法。', ans:1,
+   tip:'JavaBean 必须提供公共的无参构造方法，以便 <jsp:useBean> 通过反射创建对象；带参数的构造方法可以有，但不是必须的。' },
+ { id:'j32', tag:'JavaBean', q:'<jsp:useBean> 会先在 scope 指定的范围内查找指定 id 的 Bean，找不到时才创建新的对象。', ans:0,
+   tip:'若范围内已存在同名属性，则直接使用已存在的对象，不会重新创建；不存在时调用无参构造方法创建并保存到该范围。' },
+ { id:'j33', tag:'JavaBean', q:'<jsp:setProperty name="user" property="username" /> 不写 value 属性时，会用与属性同名的请求参数 username 的值来设置该属性。', ans:0,
+   tip:'不写 value 和 param 时，默认取与 property 同名的请求参数；也可以用 param="参数名" 指定其他参数。' },
+ { id:'j34', tag:'Model2', q:'在 Model2 开发模式中，JSP 只负责页面显示，Servlet 负责接收请求和控制流程。', ans:0,
+   tip:'这是 Model2（MVC）的基本分工：JSP 作视图，Servlet 作控制器，JavaBean 作模型。' },
+ { id:'j35', tag:'MVC', q:'MVC 模式中，Model（模型）层负责与用户进行交互。', ans:1,
+   tip:'与用户交互（显示数据、提交输入）的是 View（视图）层；Model 负责数据存储与业务逻辑。' },
+ { id:'j36', tag:'MVC', q:'MVC 模式只能用 JSP + Servlet + JavaBean 来实现。', ans:1,
+   tip:'MVC 是一种设计思想，本课程用 JSP + Servlet + JavaBean 实现，实际开发中常用 SpringMVC、Struts2 等框架实现。' },
+ { id:'j37', tag:'JDBC', q:'executeUpdate() 方法可以用来执行 INSERT、UPDATE、DELETE 语句，并返回受影响的行数。', ans:0,
+   tip:'查询语句（SELECT）使用 executeQuery()，返回 ResultSet。' },
+ { id:'j38', tag:'ResultSet', q:'在 ResultSet 中，getXXX(1) 等方法里的列号是从 0 开始编号的。', ans:1,
+   tip:'ResultSet 的列号和 PreparedStatement 的参数序号一样，都是从 1 开始编号。' },
+ { id:'j39', tag:'SQL注入', q:'使用 Statement 拼接 SQL 字符串的方式来执行带参数的 SQL，存在 SQL 注入的安全风险。', ans:0,
+   tip:"例如用户名输入 abc' or '1'='1，拼接后会改变 SQL 的语义；应使用 PreparedStatement 的占位符方式来避免。" },
+ { id:'j40', tag:'JDBC', q:'JDBC 操作完成后，释放资源的顺序一般是先关闭 Connection，再关闭 Statement，最后关闭 ResultSet。', ans:1,
+   tip:'应按照与创建时相反的顺序关闭：先 ResultSet，再 Statement，最后 Connection；通常写在 finally 块中。' },
+ { id:'j41', tag:'Filter', q:'在 Filter 的 doFilter 方法中调用 chain.doFilter(request, response) 表示"放行"，让请求继续传给后续的 Filter 或目标资源。', ans:0,
+   tip:'FilterChain 代表过滤器链，调用该方法之前可以对请求做预处理，调用之后可以对响应做后处理。' },
+ { id:'j42', tag:'EL', q:'在 JSP 页面中，可以用 EL 表达式代替 <%= %> 来读取并输出域对象中的属性，从而简化页面代码。', ans:0,
+   tip:'EL 的主要作用之一就是简化对域对象属性的访问：${user.name} 会自动在 page、request、session、application 四个范围中按从小到大的顺序查找，取到 null 时输出空字符串，比 <%= request.getAttribute("user") %> 更简洁，也不需要强制类型转换。' },
+ { id:'j43', tag:'JSTL', q:'JSTL 标签以类似 HTML 的标签形式表示循环、判断等逻辑，因此在 JSP 页面中可以用它代替大部分 Java 脚本片段（<% %>），使页面更简洁、易读。', ans:0,
+   tip:'JSTL（JSP 标准标签库）把常用的输出、流程控制、URL 处理等功能封装成标签，例如用 <c:forEach> 代替循环、<c:if> 代替条件判断，避免了在 JSP 中嵌入大量 Java 代码，提高了可读性和可维护性。' }
+];
+JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
+</script>
+
+<script>
+(function () {
+  var ALL = [];
+  JW_CHOICE.forEach(function (b, i) { b.type = 'choice'; ALL.push(b); });
+  JW_JUDGE.forEach(function (b, i) { b.type = 'judge'; ALL.push(b); });
+  var BYID = {}; ALL.forEach(function (b) { BYID[b.id] = b; });
+
+  var LS_WRONG = 'jw-wrong', LS_STAT = 'jw-stat';
+  function getWrong() { try { return JSON.parse(localStorage.getItem(LS_WRONG)) || []; } catch (e) { return []; } }
+  function addWrong(id) {
+    var w = getWrong(); if (w.indexOf(id) < 0) { w.unshift(id); localStorage.setItem(LS_WRONG, JSON.stringify(w)); }
+  }
+  function removeWrong(id) {
+    var w = getWrong(); var i = w.indexOf(id);
+    if (i >= 0) { w.splice(i, 1); localStorage.setItem(LS_WRONG, JSON.stringify(w)); }
+  }
+  function getStat() { try { return JSON.parse(localStorage.getItem(LS_STAT)) || { done: 0, right: 0 }; } catch (e) { return { done: 0, right: 0 }; } }
+  function bumpStat(right) {
+    var s = getStat(); s.done++; if (right) s.right++; localStorage.setItem(LS_STAT, JSON.stringify(s));
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function show(id) {
+    ['home', 'quiz', 'result', 'browse'].forEach(function (s) { $(s).hidden = (s !== id); });
+    window.scrollTo(0, 0);
+  }
+  function escMount(el, text) { el.textContent = text; }
+
+  var mod = 'all';
+  function pool() {
+    if (mod === 'choice') return ALL.filter(function (b) { return b.type === 'choice'; });
+    if (mod === 'judge') return ALL.filter(function (b) { return b.type === 'judge'; });
+    return ALL;
+  }
+  function letter(i) { return 'ABCD'[i]; }
+  function optText(b, i) {
+    var t = b.opts[i];
+    return b.type === 'judge' ? t : letter(i) + '. ' + t;
+  }
+
+  // 首页
+  function refreshStat() {
+    var s = getStat(), w = getWrong();
+    $('stat').textContent = '累计答题 ' + s.done + ' · 答对 ' + s.right + ' ｜ 错题本 ' + w.length + ' 题';
+  }
+  document.querySelectorAll('#mods .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      document.querySelectorAll('#mods .chip').forEach(function (x) { x.classList.remove('active'); });
+      c.classList.add('active'); mod = c.getAttribute('data-m');
+    });
+  });
+
+  // ===== 引擎 =====
+  var list = [], idx = 0, sim = false, timer = null, left = 0, answers = {}, picked = {};
+  var answered = false;
+
+  function startPractice(useWrong) {
+    sim = false; answers = {}; picked = {};
+    list = useWrong ? getWrong().map(function (id) { return BYID[id]; }).filter(Boolean)
+                    : pool().slice();
+    if (!list.length) { alert(useWrong ? '错题本是空的' : '该模块没有题'); return; }
+    idx = 0; show('quiz'); $('q-timer').textContent = ''; $('q-submit').hidden = true;
+    renderQ();
+  }
+  function startSim() {
+    sim = true; answers = {}; picked = {};
+    list = pool().slice();
+    for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = list[i]; list[i] = list[j]; list[j] = t; }
+    list = list.slice(0, Math.min(20, list.length));
+    if (!list.length) { alert('该模块没有题'); return; }
+    idx = 0; left = 15 * 60; show('quiz');
+    $('q-next').hidden = false; $('q-next').textContent = '下一题';
+    tick(); timer = setInterval(tick, 1000);
+    renderQ();
+  }
+  function tick() {
+    var m = Math.floor(left / 60), s = left % 60;
+    $('q-timer').textContent = '剩余 ' + m + ':' + (s < 10 ? '0' + s : s);
+    if (left <= 0) { submit(); return; }
+    left--;
+  }
+  function renderQ() {
+    answered = false;
+    var b = list[idx], n = list.length;
+    $('q-pos').textContent = (idx + 1) + ' / ' + n;
+    $('q-bar').style.width = (idx / n * 100) + '%';
+    $('q-tag').textContent = b.tag + (b.type === 'judge' ? ' · 判断' : '');
+    escMount($('q-text'), b.q);
+    var box = $('q-opts'); box.innerHTML = '';
+    b.opts.forEach(function (o, i) {
+      var btn = document.createElement('button');
+      btn.className = 'opt' + (b.type === 'judge' ? ' judge' : '');
+      btn.textContent = optText(b, i);
+      btn.addEventListener('click', function () { pick(i, btn); });
+      box.appendChild(btn);
+    });
+    $('q-tip').hidden = true;
+    var last = idx === n - 1;
+    $('q-next').hidden = sim ? false : true;
+    $('q-next').textContent = last ? '查看成绩' : '下一题';
+    if (!sim) $('q-next').hidden = true;
+    $('q-submit').hidden = !sim;
+    if (sim) $('q-submit').textContent = last ? '交卷' : '交卷（提前结束）';
+  }
+  function pick(i, btn) {
+    var b = list[idx];
+    if (!sim && answered) return;
+    if (sim) { picked[b.id] = i; renderQMark(i); return; }
+    answered = true;
+    var right = (i === b.ans);
+    var opts = $('q-opts').children;
+    for (var k = 0; k < opts.length; k++) {
+      opts[k].disabled = true;
+      if (k === b.ans) opts[k].classList.add('right');
+      else if (k === i) opts[k].classList.add('wrong');
+      else opts[k].classList.add('dimmed');
+    }
+    var tip = $('q-tip');
+    tip.textContent = (right ? '答对了　' : '答错了　正确答案：' + optText(b, b.ans) + '\n') + '解析：' + b.tip;
+    tip.hidden = false;
+    bumpStat(right);
+    if (right) removeWrong(b.id); else addWrong(b.id);
+    $('q-next').hidden = false;
+    $('q-next').textContent = (idx === list.length - 1) ? '查看成绩' : '下一题';
+  }
+  function renderQMark(i) {
+    var opts = $('q-opts').children;
+    for (var k = 0; k < opts.length; k++) {
+      opts[k].classList.remove('right', 'wrong');
+      if (k === i) opts[k].classList.add('right');
+    }
+  }
+  function next() {
+    if (sim) {
+      if (idx < list.length - 1) { idx++; renderQ(); }
+      else submit();
+    } else {
+      if (idx < list.length - 1) { idx++; renderQ(); }
+      else { finishPractice(); }
+    }
+  }
+  function finishPractice() {
+    show('home'); refreshStat();
+  }
+  function submit() {
+    if (timer) { clearInterval(timer); timer = null; }
+    var right = 0;
+    list.forEach(function (b) {
+      var my = picked[b.id];
+      var ok = (my === b.ans);
+      if (ok) right++; else addWrong(b.id);
+      if (ok) removeWrong(b.id);
+      bumpStat(ok);
+    });
+    var head = $('r-score');
+    head.textContent = '';
+    var big = document.createElement('div');
+    big.style.fontSize = '30px'; big.style.fontWeight = '600';
+    big.textContent = right + ' / ' + list.length;
+    head.appendChild(big);
+    var line = document.createElement('div');
+    line.className = 'sub';
+    line.textContent = '正确率 ' + Math.round(right / list.length * 100) + '%　用时 ' + (sim ? '计入错题本' : '练习');
+    head.appendChild(line);
+    var rev = $('r-review'); rev.innerHTML = '';
+    list.forEach(function (b, i) {
+      var my = picked[b.id];
+      var box = document.createElement('div'); box.className = 'card review';
+      var no = document.createElement('div'); no.className = 'no' + (my === b.ans ? ' ans' : ' bad');
+      no.textContent = '第 ' + (i + 1) + ' 题 · ' + b.tag + '　你的答案：' + (my === undefined ? '未作答' : optText(b, my)) + '　正确答案：' + optText(b, b.ans);
+      box.appendChild(no);
+      var q = document.createElement('div'); q.className = 'qtext'; q.textContent = b.q; box.appendChild(q);
+      var t = document.createElement('div'); t.className = 'tip'; t.textContent = '解析：' + b.tip; box.appendChild(t);
+      rev.appendChild(box);
+    });
+    show('result'); refreshStat();
+  }
+
+  // 背题
+  function openBrowse() {
+    var box = $('b-list'); box.innerHTML = '';
+    var src = pool();
+    $('b-count').textContent = src.length + ' 题';
+    src.forEach(function (b) {
+      var card = document.createElement('div'); card.className = 'card';
+      var tag = document.createElement('span'); tag.className = 'tag';
+      tag.textContent = b.tag + (b.type === 'judge' ? ' · 判断' : '');
+      card.appendChild(tag);
+      var q = document.createElement('div'); q.className = 'qtext'; q.textContent = b.q; card.appendChild(q);
+      var a = document.createElement('div'); a.className = 'ans';
+      a.style.color = 'var(--green)';
+      a.textContent = '答案：' + optText(b, b.ans);
+      card.appendChild(a);
+      var t = document.createElement('div'); t.className = 'tip'; t.textContent = '解析：' + b.tip; card.appendChild(t);
+      box.appendChild(card);
+    });
+    show('browse');
+  }
+
+  // 事件
+  $('b-practice').addEventListener('click', function () { startPractice(false); });
+  $('b-sim').addEventListener('click', startSim);
+  $('b-wrong').addEventListener('click', function () { startPractice(true); });
+  $('b-browse').addEventListener('click', openBrowse);
+  $('q-back').addEventListener('click', function () {
+    if (timer) { clearInterval(timer); timer = null; }
+    show('home'); refreshStat();
+  });
+  $('q-next').addEventListener('click', next);
+  $('q-submit').addEventListener('click', function () { if (confirm('确认交卷？')) submit(); });
+  $('r-home').addEventListener('click', function () { show('home'); refreshStat(); });
+  $('b-back').addEventListener('click', function () { show('home'); });
+
+  refreshStat();
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js');
+  }
+})();
+</script>
+</body>
+</html>
