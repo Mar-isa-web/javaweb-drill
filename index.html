@@ -49,6 +49,15 @@
   .review .no { color:var(--dim); font-size:13px; margin:14px 0 4px; }
   .review .ans { color:var(--green); }
   .review .bad { color:var(--red); }
+  .tb { border-collapse:collapse; width:100%; font-size:13px; margin:8px 0; }
+  .tb th, .tb td { border:1px solid var(--border); padding:4px 7px; text-align:left; vertical-align:top; }
+  .tb th { background:var(--muted); }
+  pre { background:#101317; border:1px solid var(--border); border-radius:8px; padding:8px 10px;
+    font-family:Consolas,monospace; font-size:12.5px; overflow:auto; white-space:pre; color:#d6dbe2; margin:8px 0; }
+  #s-ans p { margin:6px 0; }
+  #s-ans ul { margin:6px 0 6px 18px; padding:0; }
+  #s-marks { display:flex; gap:10px; }
+  #s-marks .btn { flex:1; text-align:center; margin:8px 0; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -57,7 +66,7 @@
 <!-- 首页 -->
 <section id="home">
   <h1>javaweb模拟题</h1>
-  <p class="sub">Servlet · JSP · 会话 · JavaBean · MVC · JDBC ｜ 111 题（单选 68 · 判断 43）</p>
+  <p class="sub">Servlet · JSP · 会话 · JavaBean · MVC · JDBC ｜ 单选 68 · 判断 43 · 简答 26</p>
   <div class="chips" id="mods">
     <div class="chip active" data-m="all">全部 111</div>
     <div class="chip" data-m="choice">单选 68</div>
@@ -66,6 +75,7 @@
   <button class="btn primary" id="b-practice">开始刷题</button>
   <button class="btn" id="b-sim">模拟测试 · 抽 20 题 / 15 分钟</button>
   <button class="btn" id="b-wrong">错题重刷</button>
+  <button class="btn" id="b-short">简答抽背 · 26 题</button>
   <button class="btn" id="b-browse">背题速览</button>
   <div class="stat" id="stat"></div>
 </section>
@@ -98,6 +108,34 @@
   <button class="back" id="b-back">‹ 返回</button>
   <h2>背题速览 · <span id="b-count"></span></h2>
   <div id="b-list"></div>
+</section>
+
+<!-- 简答抽背 -->
+<section id="short" hidden>
+  <button class="back" id="s-back">‹ 返回</button>
+  <h2>简答抽背 · <span id="s-total"></span></h2>
+  <div id="s-start">
+    <p class="sub">看题心里背 → 显示答案对照 → 会了跳过，没会记入错题本循环。</p>
+    <button class="btn primary center" id="s-all">全部抽背</button>
+    <button class="btn center" id="s-wrongbtn">只抽没会的（<span id="s-wrongn">0</span>）</button>
+  </div>
+  <div id="s-card" hidden>
+    <div class="meta"><span id="s-pos"></span><span id="s-left"></span></div>
+    <div class="card">
+      <span class="tag" id="s-tag"></span>
+      <div class="qtext" id="s-q"></div>
+      <button class="btn primary center" id="s-show">显示答案</button>
+      <div id="s-ans" hidden></div>
+    </div>
+    <div id="s-marks" hidden>
+      <button class="btn" id="s-no">没会 · 记入错题本</button>
+      <button class="btn" id="s-ok">会了 · 下一个</button>
+    </div>
+  </div>
+  <div id="s-done" hidden>
+    <div class="card"><h2 style="margin:0">本轮清完 ✓</h2>
+    <p class="sub">没会的已记入错题本，可回首页再抽。</p></div>
+  </div>
 </section>
 
 <script id="jw-data">
@@ -330,6 +368,61 @@ var JW_JUDGE = [
  { id:'j43', tag:'JSTL', q:'JSTL 标签以类似 HTML 的标签形式表示循环、判断等逻辑，因此在 JSP 页面中可以用它代替大部分 Java 脚本片段（<% %>），使页面更简洁、易读。', ans:0,
    tip:'JSTL（JSP 标准标签库）把常用的输出、流程控制、URL 处理等功能封装成标签，例如用 <c:forEach> 代替循环、<c:if> 代替条件判断，避免了在 JSP 中嵌入大量 Java 代码，提高了可读性和可维护性。' }
 ];
+// ===== 简答题（26）aHtml 为答案的富文本 =====
+var JW_SHORT = [
+ { id:'s1', tag:'B/S架构 · 低频', q:'什么是 B/S 架构？简述 B/S 架构与 C/S 架构的主要区别。',
+   aHtml:'<p><b>B/S</b>（Browser/Server，浏览器/服务器）架构：客户端只需要浏览器，业务逻辑集中在服务器端，浏览器通过 HTTP 协议与服务器通信，JavaWeb 应用采用的就是这种架构。<b>C/S</b>（Client/Server）架构：需要专门安装客户端软件。</p><table class="tb"><tr><th>比较项</th><th>B/S 架构</th><th>C/S 架构</th></tr><tr><td>客户端</td><td>只需浏览器</td><td>需安装专用客户端软件</td></tr><tr><td>维护升级</td><td>只需更新服务器端</td><td>每台客户端都要更新</td></tr><tr><td>跨平台</td><td>有浏览器即可，跨平台性好</td><td>受操作系统限制</td></tr><tr><td>交互性能</td><td>交互性较弱，服务器压力大</td><td>交互性强，可分担服务器压力</td></tr><tr><td>适用范围</td><td>广域网，面向大量用户</td><td>一般用于局域网</td></tr></table>' },
+ { id:'s2', tag:'Tomcat目录 · 低频', q:'简述 Tomcat 安装目录中各主要目录（bin、conf、lib、logs、temp、webapps、work）的作用。',
+   aHtml:'<ul><li><b>bin</b>：启动、关闭 Tomcat 的脚本（startup.bat、shutdown.bat、catalina.bat）</li><li><b>conf</b>：配置文件（server.xml 核心配置、web.xml 全局部署描述）</li><li><b>lib</b>：Tomcat 运行所需 jar 包（servlet-api.jar、jsp-api.jar）</li><li><b>logs</b>：日志文件</li><li><b>temp</b>：运行时临时文件</li><li><b>webapps</b>：Web 应用发布目录，放入自动部署，ROOT 为默认应用</li><li><b>work</b>：JSP 翻译后的 .java 与编译后的 .class 文件</li></ul>' },
+ { id:'s3', tag:'Servlet生命周期 · 核心', q:'简述 Servlet 的生命周期。',
+   aHtml:'<ul><li><b>① 加载和实例化</b>：容器加载 Servlet 类并调用构造方法创建实例（默认第一次访问时；配置 &lt;load-on-startup&gt; 则在服务器启动时创建）</li><li><b>② 初始化</b>：容器调用 init() 完成初始化，只执行一次</li><li><b>③ 处理请求</b>：每次请求到来时容器调用 service()，由它分派到 doGet()、doPost() 等，可执行多次</li><li><b>④ 销毁</b>：服务器关闭或应用被移除时调用 destroy() 释放资源，只执行一次</li></ul><p>Servlet 实例由容器创建和管理，一个类通常只有一个实例，由多个线程共享（单实例多线程）。</p>' },
+ { id:'s4', tag:'配置方式 · 核心', q:'Servlet 有哪两种配置方式？写出把 com.demo.HelloServlet 映射到 /hello 的配置代码，并说明 web.xml 中各标签的含义。',
+   aHtml:'<p><b>方式一：web.xml 部署描述文件</b></p><pre>&lt;servlet&gt;\n    &lt;servlet-name&gt;hello&lt;/servlet-name&gt;\n    &lt;servlet-class&gt;com.demo.HelloServlet&lt;/servlet-class&gt;\n&lt;/servlet&gt;\n&lt;servlet-mapping&gt;\n    &lt;servlet-name&gt;hello&lt;/servlet-name&gt;\n    &lt;url-pattern&gt;/hello&lt;/url-pattern&gt;\n&lt;/servlet-mapping&gt;</pre><p>&lt;servlet&gt; 注册 Servlet：&lt;servlet-name&gt; 是名称（可任意取，但必须与映射中一致）；&lt;servlet-class&gt; 是完整类名。&lt;servlet-mapping&gt; 配置访问映射：&lt;servlet-name&gt; 指明映射哪个 Servlet；&lt;url-pattern&gt; 指定访问路径。</p><p><b>方式二：注解方式</b>（Servlet 3.0 及以上，无需修改 web.xml，更简洁）</p><pre>@WebServlet("/hello")\npublic class HelloServlet extends HttpServlet {\n    // ……\n}</pre><p>也可写成 @WebServlet(name = "hello", urlPatterns = {"/hello"})。</p>' },
+ { id:'s5', tag:'urlPattern · 低频', q:'什么是 urlPattern？它有哪几种匹配方式？优先级如何？',
+   aHtml:'<p>urlPattern 用于建立访问 URL 与 Servlet 之间的映射关系。匹配方式：</p><ul><li><b>精确匹配</b>：如 /hello，只有完全相同的路径才能访问</li><li><b>路径匹配</b>：如 /user/*，匹配 /user 及其所有子路径；/* 匹配所有请求</li><li><b>扩展名匹配</b>：如 *.do，匹配所有以 .do 结尾的请求；不能与路径混写（/user/*.do 非法）</li><li><b>默认匹配</b>：/，当其他匹配都不成功时使用</li></ul><p>优先级：精确匹配 &gt; 路径匹配（路径越长越优先）&gt; 扩展名匹配 &gt; 默认匹配。一个 Servlet 可以配置多个 urlPattern；同一个 urlPattern 只能对应一个 Servlet。</p>' },
+ { id:'s6', tag:'转发重定向 · 核心', q:'简述请求转发（forward）与重定向（sendRedirect）的区别。',
+   aHtml:'<table class="tb"><tr><th>比较项</th><th>请求转发 forward</th><th>重定向 sendRedirect</th></tr><tr><td>实现代码</td><td>request.getRequestDispatcher("url").forward(request, response)</td><td>response.sendRedirect("url")</td></tr><tr><td>请求次数</td><td>一次请求</td><td>两次请求</td></tr><tr><td>跳转位置</td><td>服务器内部完成</td><td>浏览器完成跳转</td></tr><tr><td>地址栏</td><td>不变</td><td>变为目标 URL</td></tr><tr><td>request 对象</td><td>共用同一个 request，数据不丢失</td><td>产生新的 request，原数据丢失</td></tr><tr><td>数据获取</td><td>既能 getParameter() 也能 getAttribute()</td><td>原请求中的数据不再可用</td></tr><tr><td>跳转范围</td><td>只能访问本 Web 应用内的资源</td><td>可跳转到任意外部 URL</td></tr><tr><td>速度</td><td>较快</td><td>较慢</td></tr></table><p>典型用法：转发常用于携带数据跳转到 JSP 显示；重定向常用于登录成功后跳转、防止表单重复提交。</p>' },
+ { id:'s7', tag:'request与response · 低频', q:'分别列出 request 对象和 response 对象的常用方法（各至少 5 个），并说明其作用。',
+   aHtml:'<p><b>request</b>（封装客户端请求信息，生存周期为一次请求）：</p><table class="tb"><tr><th>方法</th><th>作用</th></tr><tr><td>getParameter(String name)</td><td>获取指定名称的请求参数值，返回 String</td></tr><tr><td>getParameterValues(String name)</td><td>获取同名参数的所有值，返回 String[]</td></tr><tr><td>getParameterNames()</td><td>获取所有参数名的枚举</td></tr><tr><td>setAttribute / getAttribute / removeAttribute</td><td>request 域属性的存、取、删</td></tr><tr><td>getRequestDispatcher(String path)</td><td>获得转发器，用于请求转发</td></tr><tr><td>setCharacterEncoding(String env)</td><td>设置请求体解码字符集（解决 POST 乱码）</td></tr><tr><td>getMethod() / getRemoteAddr() / getHeader(name) / getContextPath()</td><td>请求方式 / 客户端 IP / 请求头 / 上下文路径</td></tr><tr><td>getSession() / getCookies()</td><td>获取会话对象 / 获取所有 Cookie</td></tr></table><p><b>response</b>（封装服务器响应，生存周期为一次请求）：</p><table class="tb"><tr><th>方法</th><th>作用</th></tr><tr><td>setContentType(String type)</td><td>设置响应的 MIME 类型和字符编码</td></tr><tr><td>setCharacterEncoding(String charset)</td><td>设置响应的字符编码</td></tr><tr><td>getWriter()</td><td>获取字符输出流 PrintWriter</td></tr><tr><td>getOutputStream()</td><td>获取字节输出流，输出二进制数据</td></tr><tr><td>sendRedirect(String location)</td><td>重定向到指定 URL</td></tr><tr><td>addCookie(Cookie cookie)</td><td>向客户端写入 Cookie</td></tr><tr><td>setHeader / setStatus / sendError</td><td>设置响应头 / 状态码 / 发送错误页</td></tr><tr><td>encodeURL(String url)</td><td>URL 重写（附加 Session ID）</td></tr></table>' },
+ { id:'s8', tag:'Cookie与Session', q:'比较 Cookie 与 Session 的区别，并说明它们在安全性方面的差异。',
+   aHtml:'<table class="tb"><tr><th>比较项</th><th>Cookie</th><th>Session</th></tr><tr><td>存储位置</td><td>客户端浏览器</td><td>服务器端</td></tr><tr><td>数据类型</td><td>只能保存字符串</td><td>可保存任意 Object</td></tr><tr><td>数据大小</td><td>约 4KB 左右，数量有限制</td><td>基本不受限（受服务器内存限制）</td></tr><tr><td>安全性</td><td>较差，可见、可改、可禁用</td><td>较好，客户端只持有 Session ID</td></tr><tr><td>服务器压力</td><td>不占用服务器资源</td><td>占用服务器内存</td></tr><tr><td>生命周期</td><td>setMaxAge() 可长期保存</td><td>随会话结束或超时失效</td></tr></table><p>安全性：Cookie 以明文保存在客户端，容易被查看、篡改或窃取，不适合保存密码等敏感信息；Session 数据在服务器端，客户端只保存 JSESSIONID，相对安全，但仍需防范会话劫持（登录成功后重新生成 Session、使用 HTTPS）。</p>' },
+ { id:'s9', tag:'Session生命周期 · 核心', q:'简述 Session 对象的生命周期，以及使 Session 失效（销毁）的几种方式。',
+   aHtml:'<p><b>生命周期</b>：</p><ul><li><b>创建</b>：客户端第一次访问并调用 request.getSession()（或 getSession(true)）时创建，分配唯一 Session ID，通过 Cookie（JSESSIONID）返回浏览器</li><li><b>活动</b>：每次访问刷新最后访问时间；默认不活动超时（Tomcat 30 分钟）内一直有效</li><li><b>失效</b>：超时、手动销毁或服务器关闭时销毁</li></ul><p><b>失效方式</b>：</p><ul><li>调用 session.invalidate()（立即销毁整个 Session）</li><li>超过最大不活动时间：web.xml 配置 &lt;session-config&gt;&lt;session-timeout&gt;分钟&lt;/session-timeout&gt;，或 session.setMaxInactiveInterval(秒)</li><li>服务器关闭或应用被卸载、重新部署（默认 Session 不持久化）</li></ul><p>注意：关闭浏览器并不会立即销毁服务器端的 Session，只是丢失了 Session ID，要等到超时才销毁。</p>' },
+ { id:'s10', tag:'JSP工作原理 · 核心★', q:'简述 JSP 的工作流程（工作原理）。',
+   aHtml:'<p>JSP 是动态网页，支持动态渲染（HTML 是静态网页），本质是 Servlet。工作流程：</p><ul><li>① 客户端浏览器发出访问某个 JSP 页面的请求</li><li>② 容器（Tomcat）第一次处理该请求时，把 JSP 翻译成 Java 源文件（Servlet，放在 work 目录下）</li><li>③ 容器把 .java 编译成 .class 字节码，加载、实例化该 Servlet</li><li>④ 调用 jspInit() 完成初始化（只执行一次）</li><li>⑤ 调用 _jspService() 处理请求，把生成的 HTML 内容写入响应返回</li><li>⑥ JSP 被修改或服务器关闭时，调用 jspDestroy() 后销毁；修改后再访问会重新翻译和编译</li></ul><p>因此第一次访问 JSP 较慢，之后直接执行已编译的 Servlet，速度较快。</p>' },
+ { id:'s11', tag:'JSP脚本元素 · 核心', q:'JSP 的基本（脚本）元素有哪几种？分别说明语法格式和作用，并举例。',
+   aHtml:'<ul><li><b>声明</b>：&lt;%! 声明部分 %&gt;，定义全局变量（成员变量）和全局方法，翻译到 Servlet 类的成员位置。例：&lt;%! int count = 0; %&gt;、&lt;%! public int add(int a, int b) { return a + b; } %&gt;</li><li><b>脚本片段</b>：&lt;% Java 代码 %&gt;，插入 Java 程序片段，翻译到 _jspService() 方法内部，变量是局部变量。例：&lt;% int i = 10; out.println(i); %&gt;</li><li><b>表达式</b>：&lt;%= 表达式 %&gt;，把表达式的值输出到页面，翻译成 out.print(表达式)，末尾不能加分号。例：&lt;%= "你好" %&gt;、&lt;%= new java.util.Date() %&gt;</li></ul>' },
+ { id:'s12', tag:'JSP注释', q:'JSP 页面中可以使用哪几种注释？各自有什么特点？',
+   aHtml:'<ul><li><b>HTML 注释</b>（显式）：&lt;!-- 注释内容 --&gt;，会作为 HTML 发送到客户端，浏览器不显示，但"查看源代码"可见</li><li><b>JSP 注释</b>（隐式）：&lt;%-- 注释内容 --%&gt;，只存在于 JSP 源文件中，翻译时被忽略，不会发送到客户端，安全性好</li><li><b>Java 注释</b>：// 单行和 /* 多行 */，只能写在脚本元素内部，不会发送；若写在模板文本中会被当普通文本输出</li></ul>' },
+ { id:'s13', tag:'include · 核心', q:'简述 <%@ include file="" %> 指令与 <jsp:include page="" /> 动作元素的区别。',
+   aHtml:'<table class="tb"><tr><th>比较项</th><th>&lt;%@ include file="a.jsp" %&gt;</th><th>&lt;jsp:include page="a.jsp" /&gt;</th></tr><tr><td>包含方式</td><td>静态包含</td><td>动态包含</td></tr><tr><td>发生时机</td><td>翻译阶段</td><td>请求（运行）阶段</td></tr><tr><td>生成的 Servlet</td><td>与当前页面合并为一个 Servlet</td><td>各页面独立的 Servlet</td></tr><tr><td>包含内容</td><td>被包含文件的源代码</td><td>目标资源执行后的输出结果</td></tr><tr><td>传参</td><td>不能传参</td><td>可用 &lt;jsp:param&gt; 传参，目标页 getParameter() 获取</td></tr><tr><td>注意事项</td><td>不能有重名的变量声明</td><td>只共享 request 对象，不共享局部变量</td></tr></table>' },
+ { id:'s14', tag:'内置对象 · 核心', q:'列举 JSP 的 9 个内置对象及其对应的类型。',
+   aHtml:'<table class="tb"><tr><th>内置对象</th><th>类型</th><th>说明</th></tr><tr><td>request</td><td>HttpServletRequest</td><td>封装客户端请求信息</td></tr><tr><td>response</td><td>HttpServletResponse</td><td>封装服务器响应信息</td></tr><tr><td>out</td><td>JspWriter</td><td>向页面输出内容</td></tr><tr><td>session</td><td>HttpSession</td><td>保存一次会话的数据</td></tr><tr><td>application</td><td>ServletContext</td><td>保存整个应用共享的数据</td></tr><tr><td>pageContext</td><td>PageContext</td><td>页面上下文，可访问其他内置对象</td></tr><tr><td>config</td><td>ServletConfig</td><td>获取初始化参数</td></tr><tr><td>page</td><td>Object</td><td>当前 JSP 页面本身（this）</td></tr><tr><td>exception</td><td>Throwable</td><td>异常对象，仅在错误处理页面可用</td></tr></table>' },
+ { id:'s15', tag:'四大域对象 · 核心', q:'JSP 的四个域对象是什么？各自的作用范围如何？如何使用 setAttribute 和 getAttribute？',
+   aHtml:'<table class="tb"><tr><th>域对象</th><th>类型</th><th>作用范围</th></tr><tr><td>pageContext</td><td>PageContext</td><td>当前页面，跳转后失效</td></tr><tr><td>request</td><td>HttpServletRequest</td><td>一次请求及其转发过程中有效</td></tr><tr><td>session</td><td>HttpSession</td><td>一次会话内有效</td></tr><tr><td>application</td><td>ServletContext</td><td>整个应用范围有效，所有用户共享</td></tr></table><p>四个域对象都有 setAttribute(String name, Object value)、getAttribute(String name)、removeAttribute(String name) 方法。示例：</p><pre>&lt;%\n    request.setAttribute("msg", "保存成功");                 // 存入 request 域\n    String msg = (String) request.getAttribute("msg");      // 取出，需强制类型转换\n    session.setAttribute("count", 1);                       // 存入 session 域\n    application.setAttribute("visit", 0);                   // 存入 application 域\n%&gt;\n${msg}</pre><p>范围选择原则：在满足需求的前提下使用最小的范围，减少内存占用和命名冲突。</p>' },
+ { id:'s16', tag:'表单 · 核心', q:'简述表单 GET 与 POST 提交方式的区别，并列出常用的表单元素。',
+   aHtml:'<table class="tb"><tr><th>比较项</th><th>GET</th><th>POST</th></tr><tr><td>参数位置</td><td>附加在 URL 之后（?name=value&amp;…）</td><td>放在请求体中</td></tr><tr><td>可见性</td><td>地址栏可见，不安全</td><td>地址栏不可见，相对安全</td></tr><tr><td>数据量</td><td>受 URL 长度限制（约几 KB）</td><td>理论上无限制</td></tr><tr><td>默认方式</td><td>是（不写 method 时）</td><td>否</td></tr><tr><td>对应方法</td><td>Servlet 的 doGet()</td><td>Servlet 的 doPost()</td></tr></table><p>常用表单元素：</p><pre>&lt;form action="register" method="post"&gt;\n    文本框：&lt;input type="text" name="username"&gt;\n    密码框：&lt;input type="password" name="pwd"&gt;\n    单选按钮：&lt;input type="radio" name="sex" value="男"&gt;\n    复选框：&lt;input type="checkbox" name="hobby" value="篮球"&gt;\n    隐藏域：&lt;input type="hidden" name="id" value="1"&gt;\n    文件域：&lt;input type="file" name="photo"&gt;\n    下拉列表：&lt;select name="city"&gt;&lt;option value="bj"&gt;北京&lt;/option&gt;&lt;/select&gt;\n    多行文本框：&lt;textarea name="intro" rows="5" cols="30"&gt;&lt;/textarea&gt;\n    提交/重置：&lt;input type="submit" value="提交"&gt; &lt;input type="reset" value="重置"&gt;\n&lt;/form&gt;</pre>' },
+ { id:'s17', tag:'JavaBean · 核心★', q:'JavaBean 的规范有哪些？请按规范设计一个包含 username 和 password 属性的 UserBean。',
+   aHtml:'<p><b>规范</b>：① 是 public 类，必须放在包中；② 必须提供 public 的无参构造方法；③ 属性声明为 private（封装）；④ 为属性提供 public 的 getter/setter（getXxx()/setXxx()，boolean 型可用 isXxx()）；⑤ 建议实现 java.io.Serializable 接口。</p><pre>package com.bean;\n\nimport java.io.Serializable;\n\npublic class User implements Serializable {\n    private String username;\n    private String password;\n\n    public User() {\n    }\n\n    public String getUsername() { return username; }\n    public void setUsername(String username) { this.username = username; }\n    public String getPassword() { return password; }\n    public void setPassword(String password) { this.password = password; }\n}\n</pre>' },
+ { id:'s18', tag:'useBean · 核心', q:'写出 <jsp:useBean>、<jsp:setProperty>、<jsp:getProperty> 的语法格式，并说明各属性的用法。',
+   aHtml:'<ul><li><b>&lt;jsp:useBean id="user" class="com.bean.User" scope="page" /&gt;</b>：id 是 Bean 的引用名（同时是域属性名）；class 是完整类名；scope 取值 page（默认）/request/session/application。容器先在范围内查找，找不到才调用无参构造创建</li><li><b>&lt;jsp:setProperty name="user" property="username" value="tom" /&gt;</b>：name 是 useBean 的 id；property 是属性名，取 * 时用所有同名请求参数赋值（此时不能写 value）；value 是属性值；param 是请求参数名。value 与 param 不能同时出现，都不写时默认取与 property 同名的请求参数</li><li><b>&lt;jsp:getProperty name="user" property="username" /&gt;</b>：调用 getUsername() 并输出，等价于 &lt;%= user.getUsername() %&gt;</li></ul><pre>&lt;jsp:useBean id="user" class="com.bean.User" scope="request" /&gt;\n&lt;jsp:setProperty name="user" property="*" /&gt;\n用户名：&lt;jsp:getProperty name="user" property="username" /&gt;</pre>' },
+ { id:'s19', tag:'Model1与Model2 · 核心★', q:'什么是 Model1 和 Model2 开发模型？各有什么特点？',
+   aHtml:'<ul><li><b>Model1（JSP + JavaBean）</b>：JSP 既负责页面显示，又负责接收请求、调用 JavaBean 和控制跳转，JavaBean 封装数据和业务逻辑。结构简单、开发快，但 JSP 中嵌入大量 Java 代码，显示与逻辑混杂、耦合度高、不利于维护分工，只适合小型项目</li><li><b>Model2（JSP + Servlet + JavaBean，即 MVC）</b>：Servlet 作控制器接收请求、调用模型、控制流程；JSP 只负责显示；JavaBean 封装数据与业务逻辑。职责分离、结构清晰、便于维护和团队协作，适合中大型项目，但结构和开发工作量增加</li></ul>' },
+ { id:'s20', tag:'MVC · 核心★', q:'MVC 模式中三个模块各完成什么功能？MVC 模式有哪些优缺点？',
+   aHtml:'<p>MVC（Model-View-Controller）模式的本质是"各司其职"：</p><ul><li><b>View（视图）</b>：与用户互动，负责数据的显示（JSP、HTML）</li><li><b>Controller（控制器）</b>：流程控制，接收用户请求、调用模型处理、选择视图返回（Servlet）</li><li><b>Model（模型）</b>：数据存储与业务逻辑（JavaBean：实体类、业务类、DAO）</li></ul><p><b>优点</b>：各司其职、职责清晰、耦合度低；便于分工协作、维护和扩展；代码复用性高，一个模型可以对应多个视图。</p><p><b>缺点</b>：增加文件数量和结构复杂度、实现难度大；不适合小型项目、开发周期变长；对开发人员要求更高、调试相对复杂。</p>' },
+ { id:'s21', tag:'MVC通信 · 核心', q:'以"用户登录"为例，说明 Model2（MVC）中各模块之间是如何通信、联系的。',
+   aHtml:'<p>模块划分：login.jsp（View）、LoginServlet（Controller）、User/UserDao（Model）、welcome.jsp（View）。</p><p>流程：</p><ul><li>① 用户在 login.jsp 填写表单并提交（action="login" method="post"），视图通过 HTTP 请求与控制器通信</li><li>② LoginServlet 的 doPost() 接收请求，用 request.getParameter() 获取用户名和密码</li><li>③ 控制器调用模型：数据封装到 User 对象（JavaBean），调用 UserDao 的登录验证方法——控制器通过方法调用使用模型</li><li>④ 控制器根据结果控制流程：成功则 session.setAttribute("user", user) 后重定向到 welcome.jsp；失败则 request.setAttribute("msg", "用户名或密码错误") 后转发回 login.jsp</li><li>⑤ welcome.jsp 用 getAttribute() 或 EL（${sessionScope.user.username}）取出数据显示——控制器借助 request/session 域对象把数据传递给视图</li></ul><pre>@WebServlet("/login")\npublic class LoginServlet extends HttpServlet {\n    protected void doPost(HttpServletRequest request, HttpServletResponse response)\n            throws ServletException, IOException {\n        request.setCharacterEncoding("UTF-8");\n        String username = request.getParameter("username");\n        String password = request.getParameter("password");\n        User user = new UserDao().login(username, password);   // 调用模型\n        if (user != null) {\n            request.getSession().setAttribute("user", user);\n            response.sendRedirect(request.getContextPath() + "/welcome.jsp");\n        } else {\n            request.setAttribute("msg", "用户名或密码错误");\n            request.getRequestDispatcher("/login.jsp").forward(request, response);\n        }\n    }\n}\n</pre>' },
+ { id:'s22', tag:'JDBC类与接口 · 核心', q:'JDBC 中有哪些主要的类和接口？分别说明其作用。',
+   aHtml:'<p>JDBC（Java Database Connectivity）是 Java 提供的用于连接和操作数据库的 API，位于 java.sql 包中。</p><table class="tb"><tr><th>名称</th><th>类/接口</th><th>作用</th></tr><tr><td>DriverManager</td><td>类</td><td>管理驱动，getConnection() 获取连接</td></tr><tr><td>Connection</td><td>接口</td><td>代表数据库连接，创建语句对象、管理事务</td></tr><tr><td>Statement</td><td>接口</td><td>执行静态 SQL：executeQuery() 查询、executeUpdate() 增删改</td></tr><tr><td>PreparedStatement</td><td>接口</td><td>Statement 的子接口，预编译带 ? 占位符的 SQL，setXxx() 设参</td></tr><tr><td>ResultSet</td><td>接口</td><td>保存查询结果集，next() 逐行读取，getString()/getInt() 取值</td></tr></table><p>关系：DriverManager.getConnection() 得到 Connection；Connection.createStatement() 得到 Statement、prepareStatement() 得到 PreparedStatement；执行后得到 ResultSet。</p>' },
+ { id:'s23', tag:'JDBC六步 · 核心★', q:'JDBC 连接数据库并执行操作一般分为哪六大步骤？请写出完整代码。',
+   aHtml:'<p>① 加载数据库驱动 → ② 获取数据库连接 Connection → ③ 创建 Statement（或 PreparedStatement）对象 → ④ 执行 SQL 语句 → ⑤ 处理结果（遍历 ResultSet 或获取受影响行数）→ ⑥ 释放（关闭）资源。</p><pre>import java.sql.*;\n\npublic class JdbcDemo {\n    public static void main(String[] args) {\n        Connection conn = null;\n        Statement stmt = null;\n        ResultSet rs = null;\n        try {\n            Class.forName("com.mysql.cj.jdbc.Driver");              // 1.加载驱动\n            String url = "jdbc:mysql://localhost:3306/mydb?useSSL=false&amp;serverTimezone=Asia/Shanghai";\n            conn = DriverManager.getConnection(url, "root", "123456"); // 2.获取连接\n            stmt = conn.createStatement();                          // 3.创建语句对象\n            rs = stmt.executeQuery("select id, username from users"); // 4.执行 SQL\n            while (rs.next()) {                                      // 5.处理结果\n                System.out.println(rs.getInt("id") + "：" + rs.getString("username"));\n            }\n        } catch (ClassNotFoundException e) {\n            e.printStackTrace();\n        } catch (SQLException e) {\n            e.printStackTrace();\n        } finally {\n            try { if (rs != null) rs.close(); } catch (SQLException e) { e.printStackTrace(); }\n            try { if (stmt != null) stmt.close(); } catch (SQLException e) { e.printStackTrace(); }\n            try { if (conn != null) conn.close(); } catch (SQLException e) { e.printStackTrace(); }\n        }                                                            // 6.释放资源（先开的后关）\n    }\n}\n</pre><p>执行前需先创建数据库和表，并把 MySQL 驱动 jar 包加入项目（Web 项目放在 WEB-INF/lib）。</p>' },
+ { id:'s24', tag:'PreparedStatement', q:'Statement 与 PreparedStatement 有什么区别？使用 PreparedStatement 有哪些优点？',
+   aHtml:'<p><b>区别</b>：Statement 执行静态 SQL，参数通过字符串拼接生成，由 conn.createStatement() 创建，执行时 executeQuery(sql) 要传入 SQL 语句；PreparedStatement 是 Statement 的子接口，由 conn.prepareStatement(sql) 创建（创建时传入带 ? 占位符的 SQL 并预编译），参数用 setString()、setInt() 设置，执行时调用不带参数的 executeQuery()/executeUpdate()。</p><p><b>优点</b>：① 防止 SQL 注入（参数只作为数据传给数据库，不会被当作 SQL 解析）；② SQL 只编译一次，重复执行效率高；③ 代码可读性好、便于维护；④ 自动完成类型转换，操作 Blob 等大数据更方便；⑤ 支持批处理（addBatch()、executeBatch()）。</p>' },
+ { id:'s25', tag:'JDBC编程', q:'编写 JDBC 程序：使用 PreparedStatement 根据 id 查询 users 表中的一条记录并输出；再向 users 表插入一条记录。',
+   aHtml:'<pre>public class UserDao {\n    String url = "jdbc:mysql://localhost:3306/mydb?useSSL=false&amp;serverTimezone=Asia/Shanghai";\n    String user = "root";\n    String pwd = "123456";\n\n    // 根据 id 查询\n    public void findById(int id) {\n        Connection conn = null;\n        PreparedStatement pstmt = null;\n        ResultSet rs = null;\n        try {\n            Class.forName("com.mysql.cj.jdbc.Driver");\n            conn = DriverManager.getConnection(url, user, pwd);\n            String sql = "select id, username, password from users where id = ?";\n            pstmt = conn.prepareStatement(sql);   // 创建时传入带占位符的 SQL\n            pstmt.setInt(1, id);                  // 第 1 个 ? 对应序号 1\n            rs = pstmt.executeQuery();            // 执行时不再传 SQL\n            while (rs.next()) {\n                System.out.println(rs.getInt("id") + ", " + rs.getString("username"));\n            }\n        } catch (Exception e) {\n            e.printStackTrace();\n        } finally {\n            try { if (rs != null) rs.close(); } catch (Exception e) { e.printStackTrace(); }\n            try { if (pstmt != null) pstmt.close(); } catch (Exception e) { e.printStackTrace(); }\n            try { if (conn != null) conn.close(); } catch (Exception e) { e.printStackTrace(); }\n        }\n    }\n\n    // 插入一条记录\n    public int insert(String username, String password) {\n        Connection conn = null;\n        PreparedStatement pstmt = null;\n        try {\n            Class.forName("com.mysql.cj.jdbc.Driver");\n            conn = DriverManager.getConnection(url, user, pwd);\n            String sql = "insert into users(username, password) values(?, ?)";\n            pstmt = conn.prepareStatement(sql);\n            pstmt.setString(1, username);\n            pstmt.setString(2, password);\n            return pstmt.executeUpdate();         // 返回受影响的行数\n        } catch (Exception e) {\n            e.printStackTrace();\n        } finally {\n            try { if (pstmt != null) pstmt.close(); } catch (Exception e) { e.printStackTrace(); }\n            try { if (conn != null) conn.close(); } catch (Exception e) { e.printStackTrace(); }\n        }\n        return 0;\n    }\n}\n</pre>' },
+ { id:'s26', tag:'JSP编程', q:'编写 JSP 页面 compute.jsp，计算 1 到 100 的整数和并输出结果，同时统计该页面被访问的次数；另外写出两个 JSP 片段的结果。',
+   aHtml:'<p><b>compute.jsp</b>：</p><pre>&lt;%@ page contentType="text/html;charset=UTF-8" %&gt;\n&lt;%! int count = 0;                    // 声明元素：全局变量（成员变量）\n    public int sum(int n) {           // 声明元素：全局方法\n        int s = 0;\n        for (int i = 1; i &lt;= n; i++) { s += i; }\n        return s;\n    }\n%&gt;\n&lt;%\n    count++;                          // 每次访问计数加 1\n    int result = sum(100);\n%&gt;\n1 到 100 的整数和为：&lt;%= result %&gt;&lt;br&gt;\n本页面已被访问 &lt;%= count %&gt; 次</pre><p><b>片段一</b>：输出 i = 6（i 初值为 3，依次加 0、1、2）；i 与 j 都是 _jspService() 中的局部变量。</p><p><b>片段二</b>：翻译（编译）失败——&lt;%! %&gt; 声明的成员变量 x 与 &lt;% %&gt; 中的局部变量 x 在 _jspService() 中重复定义，导致编译错误。</p><p>说明：count 是所有用户共享的成员变量，多线程访问时计数不严格准确；单个用户的数据应存 session 域。</p>' }
+];
 JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
 </script>
 
@@ -356,7 +449,7 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
 
   var $ = function (id) { return document.getElementById(id); };
   function show(id) {
-    ['home', 'quiz', 'result', 'browse'].forEach(function (s) { $(s).hidden = (s !== id); });
+    ['home', 'quiz', 'result', 'browse', 'short'].forEach(function (s) { $(s).hidden = (s !== id); });
     window.scrollTo(0, 0);
   }
   function escMount(el, text) { el.textContent = text; }
@@ -532,10 +625,56 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     show('browse');
   }
 
+  // ===== 简答抽背 =====
+  function shortWrong() { return getWrong().filter(function (id) { return id.charAt(0) === 's'; }); }
+  function shortById(id) { for (var i = 0; i < JW_SHORT.length; i++) if (JW_SHORT[i].id === id) return JW_SHORT[i]; return null; }
+  var sDeck = [], sIdx = 0;
+  function openShort() {
+    $('s-total').textContent = JW_SHORT.length + ' 题';
+    $('s-wrongn').textContent = shortWrong().length;
+    $('s-start').hidden = false; $('s-card').hidden = true; $('s-done').hidden = true;
+    show('short');
+  }
+  function startShort(onlyWrong) {
+    sDeck = onlyWrong ? shortWrong().slice() : JW_SHORT.map(function (b) { return b.id; });
+    for (var i = sDeck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = sDeck[i]; sDeck[i] = sDeck[j]; sDeck[j] = t; }
+    if (!sDeck.length) { alert(onlyWrong ? '错题本里没有简答题' : '没有题'); return; }
+    sIdx = 0;
+    $('s-start').hidden = true; $('s-done').hidden = true; $('s-card').hidden = false;
+    renderShort();
+  }
+  function renderShort() {
+    if (sIdx >= sDeck.length) { $('s-card').hidden = true; $('s-done').hidden = false; return; }
+    var b = shortById(sDeck[sIdx]);
+    $('s-pos').textContent = '第 ' + (sIdx + 1) + ' 张';
+    $('s-left').textContent = '剩余 ' + (sDeck.length - sIdx) + ' 张';
+    $('s-tag').textContent = b.tag;
+    escMount($('s-q'), b.q);
+    $('s-ans').hidden = true; $('s-ans').innerHTML = '';
+    $('s-show').hidden = false; $('s-marks').hidden = true;
+  }
+  $('s-show').addEventListener('click', function () {
+    var b = shortById(sDeck[sIdx]);
+    $('s-ans').innerHTML = b.aHtml;
+    $('s-ans').hidden = false;
+    $('s-show').hidden = true; $('s-marks').hidden = false;
+  });
+  $('s-no').addEventListener('click', function () {
+    addWrong(sDeck[sIdx]);
+    sDeck.push(sDeck[sIdx]); sIdx++;
+    renderShort();
+  });
+  $('s-ok').addEventListener('click', function () {
+    removeWrong(sDeck[sIdx]);
+    sIdx++;
+    renderShort();
+  });
+
   // 事件
   $('b-practice').addEventListener('click', function () { startPractice(false); });
   $('b-sim').addEventListener('click', startSim);
   $('b-wrong').addEventListener('click', function () { startPractice(true); });
+  $('b-short').addEventListener('click', openShort);
   $('b-browse').addEventListener('click', openBrowse);
   $('q-back').addEventListener('click', function () {
     if (timer) { clearInterval(timer); timer = null; }
@@ -545,6 +684,9 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
   $('q-submit').addEventListener('click', function () { if (confirm('确认交卷？')) submit(); });
   $('r-home').addEventListener('click', function () { show('home'); refreshStat(); });
   $('b-back').addEventListener('click', function () { show('home'); });
+  $('s-back').addEventListener('click', function () { show('home'); });
+  $('s-all').addEventListener('click', function () { startShort(false); });
+  $('s-wrongbtn').addEventListener('click', function () { startShort(true); });
 
   refreshStat();
 
