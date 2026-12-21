@@ -56,6 +56,7 @@
   .meta { display:flex; justify-content:space-between; color:var(--dim); font-size:13px; }
   .back { background:none; border:none; color:var(--dim); font-size:14px; padding:0; margin:0 0 6px; cursor:pointer; }
   .stat { color:var(--dim); font-size:13px; margin-top:14px; }
+  .ver { color:var(--dim); font-size:11px; text-align:center; margin-top:18px; opacity:.7; }
   .review .no { color:var(--dim); font-size:13px; margin:14px 0 4px; }
   .review .ans { color:var(--green); }
   .review .bad { color:var(--red); }
@@ -78,7 +79,7 @@
 <!-- 首页 -->
 <section id="home">
   <h1>javaweb模拟题</h1>
-  <p class="sub">Servlet · JSP · 会话 · JavaBean · MVC · JDBC ｜ 单选 68 · 判断 43 · 简答 26</p>
+  <p class="sub">Servlet · JSP · 会话 · JavaBean · MVC · JDBC ｜ 单选 68 · 判断 43 · 简答 26 ｜ 窄屏适配</p>
   <div class="chips" id="mods">
     <div class="chip active" data-m="all">全部 111</div>
     <div class="chip" data-m="choice">单选 68</div>
@@ -90,6 +91,7 @@
   <button class="btn" id="b-short">简答抽背 · 26 题</button>
   <button class="btn" id="b-browse">背题速览</button>
   <div class="stat" id="stat"></div>
+  <div class="ver">v3.0</div>
 </section>
 
 <!-- 刷题/模拟 -->
