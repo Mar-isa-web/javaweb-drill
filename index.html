@@ -494,7 +494,7 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
   });
 
   // ===== 引擎 =====
-  var list = [], idx = 0, sim = false, timer = null, left = 0, answers = {}, picked = {}, roundWrong = [], roundRight = 0;
+  var list = [], idx = 0, sim = false, timer = null, left = 0, answers = {}, picked = {}, roundWrong = [], roundRight = 0, advanceId = null;
   var answered = false;
 
   function startPractice(useWrong) {
@@ -523,6 +523,7 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     left--;
   }
   function renderQ() {
+    if (advanceId) { clearTimeout(advanceId); advanceId = null; }
     answered = false;
     var b = list[idx], n = list.length;
     $('q-pos').textContent = (idx + 1) + ' / ' + n;
@@ -564,8 +565,13 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     tip.hidden = false;
     bumpStat(right);
     if (right) removeWrong(b.id); else addWrong(b.id);
-    $('q-next').hidden = false;
-    $('q-next').textContent = (idx === list.length - 1) ? '查看成绩' : '下一题';
+    if (right) {
+      $('q-next').hidden = true;
+      advanceId = setTimeout(next, 700);   // 答对：✓ 闪现后自动跳下一题
+    } else {
+      $('q-next').hidden = false;
+      $('q-next').textContent = (idx === list.length - 1) ? '查看成绩' : '下一题';
+    }
   }
   function renderQMark(i) {
     var opts = $('q-opts').children;
@@ -575,6 +581,7 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     }
   }
   function next() {
+    if (advanceId) { clearTimeout(advanceId); advanceId = null; }
     if (sim) {
       if (idx < list.length - 1) { idx++; renderQ(); }
       else submit();
@@ -731,6 +738,7 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
   $('b-browse').addEventListener('click', openBrowse);
   $('q-back').addEventListener('click', function () {
     if (timer) { clearInterval(timer); timer = null; }
+    if (advanceId) { clearTimeout(advanceId); advanceId = null; }
     show('home'); refreshStat();
   });
   $('q-next').addEventListener('click', next);
