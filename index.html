@@ -57,6 +57,7 @@
   .back { background:none; border:none; color:var(--dim); font-size:14px; padding:0; margin:0 0 6px; cursor:pointer; }
   .stat { color:var(--dim); font-size:13px; margin-top:14px; }
   .ver { color:var(--dim); font-size:11px; text-align:center; margin-top:18px; opacity:.7; }
+  .mono { font-family:'Consolas','Microsoft YaHei',monospace; letter-spacing:0.3px; }
   .review .no { color:var(--dim); font-size:13px; margin:14px 0 4px; }
   .review .ans { color:var(--green); }
   .review .bad { color:var(--red); }
@@ -91,7 +92,7 @@
   <button class="btn" id="b-short">简答抽背 · 26 题</button>
   <button class="btn" id="b-browse">背题速览</button>
   <div class="stat" id="stat"></div>
-  <div class="ver">v3.3</div>
+  <div class="ver">v3.4</div>
 </section>
 
 <!-- 刷题/模拟 -->
@@ -534,6 +535,7 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     b.opts.forEach(function (o, i) {
       var btn = document.createElement('button');
       btn.className = 'opt' + (b.type === 'judge' ? ' judge' : '');
+      if (/<|%|\.(jsp|do)\b|request\.|response\.|session\.|@WebServlet|setString|getInt|removeAttribute|getHeader|invalidate/.test(o)) btn.classList.add('mono');
       btn.textContent = optText(b, i);
       btn.addEventListener('click', function () { pick(i, btn); });
       box.appendChild(btn);
@@ -672,6 +674,7 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
       var q = document.createElement('div'); q.className = 'qtext'; q.textContent = parseInt(b.id.slice(1), 10) + '. ' + b.q; card.appendChild(q);
       var a = document.createElement('div'); a.className = 'ans';
       a.style.color = 'var(--green)';
+      if (/<|%|request\.|response\.|session\.|@|setString|getInt|removeAttribute|invalidate/.test(optText(b, b.ans))) a.classList.add('mono');
       a.textContent = '答案：' + optText(b, b.ans);
       card.appendChild(a);
       var t = document.createElement('div'); t.className = 'tip'; t.textContent = '解析：' + b.tip; card.appendChild(t);
@@ -705,6 +708,7 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     $('s-left').textContent = '剩余 ' + (sDeck.length - sIdx) + ' 张';
     $('s-tag').textContent = b.tag;
     escMount($('s-q'), b.q);
+    $('s-q').classList.toggle('mono', /&lt;jsp|&lt;%|<jsp|<%/.test(b.q));
     $('s-ans').hidden = true; $('s-ans').innerHTML = '';
     $('s-show').hidden = false; $('s-marks').hidden = true;
   }
