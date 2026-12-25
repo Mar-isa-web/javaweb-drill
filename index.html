@@ -15,7 +15,7 @@
   }
   * { box-sizing: border-box; }
   body { margin:0; padding:20px 14px 48px; background:var(--background); color:var(--foreground);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-family:Consolas,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
     font-size:15px; line-height:1.6; -webkit-text-size-adjust:100%; }
   @media (max-width: 480px) {
     body { padding:14px 10px 36px; font-size:14.5px; }
@@ -57,7 +57,6 @@
   .back { background:none; border:none; color:var(--dim); font-size:14px; padding:0; margin:0 0 6px; cursor:pointer; }
   .stat { color:var(--dim); font-size:13px; margin-top:14px; }
   .ver { color:var(--dim); font-size:11px; text-align:center; margin-top:18px; opacity:.7; }
-  .mono { font-family:'Consolas','Microsoft YaHei',monospace; letter-spacing:0.3px; }
   .review .no { color:var(--dim); font-size:13px; margin:14px 0 4px; }
   .review .ans { color:var(--green); }
   .review .bad { color:var(--red); }
@@ -65,7 +64,7 @@
   .tb th, .tb td { border:1px solid var(--border); padding:4px 7px; text-align:left; vertical-align:top; }
   .tb th { background:var(--muted); }
   pre { background:#101317; border:1px solid var(--border); border-radius:8px; padding:8px 10px;
-    font-family:Consolas,monospace; font-size:12.5px; overflow-x:auto; white-space:pre-wrap;
+    font-family:Consolas,'Microsoft YaHei',monospace; font-size:12.5px; overflow-x:auto; white-space:pre-wrap;
     word-break:break-word; color:#d6dbe2; margin:8px 0; }
   #s-ans { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   #s-ans p { margin:6px 0; }
@@ -92,7 +91,7 @@
   <button class="btn" id="b-short">简答抽背 · 26 题</button>
   <button class="btn" id="b-browse">背题速览</button>
   <div class="stat" id="stat"></div>
-  <div class="ver">v3.5</div>
+  <div class="ver">v3.6</div>
 </section>
 
 <!-- 刷题/模拟 -->
@@ -530,15 +529,11 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     $('q-pos').textContent = (idx + 1) + ' / ' + n;
     $('q-bar').style.width = (idx / n * 100) + '%';
     $('q-tag').textContent = b.tag + (b.type === 'judge' ? ' · 判断' : '');
-    var codeQ = b.opts.some(function (o) {
-      return /<|%|\.(jsp|do)\b|request\.|response\.|session\.|@WebServlet|setString|setInt|getInt|removeAttribute|getHeader|invalidate|pstmt\./.test(o);
-    }) || /<|%|@\w+/.test(b.q);
-    $('q-text').classList.toggle('mono', codeQ);
     escMount($('q-text'), b.q);
     var box = $('q-opts'); box.innerHTML = '';
     b.opts.forEach(function (o, i) {
       var btn = document.createElement('button');
-      btn.className = 'opt' + (b.type === 'judge' ? ' judge' : '') + (codeQ ? ' mono' : '');
+      btn.className = 'opt' + (b.type === 'judge' ? ' judge' : '');
       btn.textContent = optText(b, i);
       btn.addEventListener('click', function () { pick(i, btn); });
       box.appendChild(btn);
@@ -674,11 +669,8 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
       var tag = document.createElement('span'); tag.className = 'tag';
       tag.textContent = '#' + parseInt(b.id.slice(1), 10) + ' · ' + b.tag + (b.type === 'judge' ? ' · 判断' : ' · 单选');
       card.appendChild(tag);
-      var codeQ = b.opts.some(function (o) {
-        return /<|%|\.(jsp|do)\b|request\.|response\.|session\.|@WebServlet|setString|setInt|getInt|removeAttribute|getHeader|invalidate|pstmt\./.test(o);
-      }) || /<|%|@\w+/.test(b.q);
-      var q = document.createElement('div'); q.className = 'qtext' + (codeQ ? ' mono' : ''); q.textContent = parseInt(b.id.slice(1), 10) + '. ' + b.q; card.appendChild(q);
-      var a = document.createElement('div'); a.className = 'ans' + (codeQ ? ' mono' : '');
+      var q = document.createElement('div'); q.className = 'qtext'; q.textContent = parseInt(b.id.slice(1), 10) + '. ' + b.q; card.appendChild(q);
+      var a = document.createElement('div'); a.className = 'ans';
       a.style.color = 'var(--green)';
       a.textContent = '答案：' + optText(b, b.ans);
       card.appendChild(a);
