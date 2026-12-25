@@ -736,6 +736,7 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
   $('q-next').addEventListener('click', next);
   $('q-submit').addEventListener('click', function () { if (confirm('确认交卷？')) submit(); });
   $('r-home').addEventListener('click', function () { show('home'); refreshStat(); });
+  $('r-retry').addEventListener('click', retryRound);
   $('b-back').addEventListener('click', function () { show('home'); });
   $('s-back').addEventListener('click', function () { show('home'); });
   $('s-all').addEventListener('click', function () { startShort(false); });
