@@ -91,7 +91,7 @@
   <button class="btn" id="b-short">简答抽背 · 26 题</button>
   <button class="btn" id="b-browse">背题速览</button>
   <div class="stat" id="stat"></div>
-  <div class="ver">v3.2</div>
+  <div class="ver">v3.3</div>
 </section>
 
 <!-- 刷题/模拟 -->
@@ -565,13 +565,8 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     tip.hidden = false;
     bumpStat(right);
     if (right) removeWrong(b.id); else addWrong(b.id);
-    if (right) {
-      $('q-next').hidden = true;
-      advanceId = setTimeout(next, 700);   // 答对：✓ 闪现后自动跳下一题
-    } else {
-      $('q-next').hidden = false;
-      $('q-next').textContent = (idx === list.length - 1) ? '查看成绩' : '下一题';
-    }
+    $('q-next').hidden = false;
+    $('q-next').textContent = (idx === list.length - 1) ? '查看成绩' : '下一题';
   }
   function renderQMark(i) {
     var opts = $('q-opts').children;
