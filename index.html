@@ -91,7 +91,7 @@
   <button class="btn" id="b-short">简答抽背 · 26 题</button>
   <button class="btn" id="b-browse">背题速览</button>
   <div class="stat" id="stat"></div>
-  <div class="ver">v3.0</div>
+  <div class="ver">v3.1</div>
 </section>
 
 <!-- 刷题/模拟 -->
@@ -114,6 +114,7 @@
   <h2>成绩</h2>
   <div class="card" id="r-score"></div>
   <div id="r-review"></div>
+  <button class="btn primary center" id="r-retry" hidden>错题再来一遍</button>
   <button class="btn center" id="r-home">返回首页</button>
 </section>
 
@@ -493,11 +494,11 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
   });
 
   // ===== 引擎 =====
-  var list = [], idx = 0, sim = false, timer = null, left = 0, answers = {}, picked = {};
+  var list = [], idx = 0, sim = false, timer = null, left = 0, answers = {}, picked = {}, roundWrong = [], roundRight = 0;
   var answered = false;
 
   function startPractice(useWrong) {
-    sim = false; answers = {}; picked = {};
+    sim = false; answers = {}; picked = {}; roundWrong = []; roundRight = 0;
     list = useWrong ? getWrong().map(function (id) { return BYID[id]; }).filter(Boolean)
                     : pool().slice();
     if (!list.length) { alert(useWrong ? '错题本是空的' : '该模块没有题'); return; }
@@ -550,6 +551,7 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     if (sim) { picked[b.id] = i; renderQMark(i); return; }
     answered = true;
     var right = (i === b.ans);
+    if (right) { roundRight++; } else { roundWrong.push({ b: b, my: i }); }
     var opts = $('q-opts').children;
     for (var k = 0; k < opts.length; k++) {
       opts[k].disabled = true;
@@ -582,7 +584,44 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     }
   }
   function finishPractice() {
-    show('home'); refreshStat();
+    var total = list.length, wrongN = roundWrong.length, rightN = total - wrongN;
+    var head = $('r-score'); head.textContent = '';
+    var big = document.createElement('div');
+    big.style.fontSize = '30px'; big.style.fontWeight = '600';
+    big.textContent = wrongN === 0 ? '全对 ✓' : '本轮完成';
+    head.appendChild(big);
+    var line = document.createElement('div'); line.className = 'sub';
+    line.textContent = '共 ' + total + ' 题 · 答对 ' + rightN + ' · 答错 ' + wrongN + '（错题已记入错题本）';
+    head.appendChild(line);
+    var rev = $('r-review'); rev.innerHTML = '';
+    if (wrongN === 0) {
+      var all = document.createElement('div'); all.className = 'card';
+      all.textContent = '一套全对，保持手感！';
+      rev.appendChild(all);
+    } else {
+      var note = document.createElement('div'); note.className = 'no';
+      note.textContent = '本轮错题 ' + wrongN + ' 题：';
+      rev.appendChild(note);
+      roundWrong.forEach(function (w, i) {
+        var box = document.createElement('div'); box.className = 'card review';
+        var no = document.createElement('div'); no.className = 'no bad';
+        no.textContent = '错题 ' + (i + 1) + '　你的答案：' + optText(w.b, w.my) + '　正确：' + optText(w.b, w.b.ans);
+        box.appendChild(no);
+        var q = document.createElement('div'); q.className = 'qtext'; q.textContent = w.b.q; box.appendChild(q);
+        var t = document.createElement('div'); t.className = 'tip'; t.textContent = '解析：' + w.b.tip; box.appendChild(t);
+        rev.appendChild(box);
+      });
+    }
+    $('r-retry').hidden = (wrongN === 0);
+    show('result'); refreshStat();
+  }
+  function retryRound() {
+    if (!roundWrong.length) return;
+    var ids = roundWrong.map(function (w) { return w.b.id; });
+    sim = false; answers = {}; picked = {}; roundWrong = []; roundRight = 0;
+    list = ids.map(function (id) { return BYID[id]; }).filter(Boolean);
+    idx = 0; show('quiz'); $('q-timer').textContent = ''; $('q-submit').hidden = true;
+    renderQ();
   }
   function submit() {
     if (timer) { clearInterval(timer); timer = null; }
@@ -626,9 +665,9 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     src.forEach(function (b) {
       var card = document.createElement('div'); card.className = 'card';
       var tag = document.createElement('span'); tag.className = 'tag';
-      tag.textContent = b.tag + (b.type === 'judge' ? ' · 判断' : '');
+      tag.textContent = '#' + parseInt(b.id.slice(1), 10) + ' · ' + b.tag + (b.type === 'judge' ? ' · 判断' : ' · 单选');
       card.appendChild(tag);
-      var q = document.createElement('div'); q.className = 'qtext'; q.textContent = b.q; card.appendChild(q);
+      var q = document.createElement('div'); q.className = 'qtext'; q.textContent = parseInt(b.id.slice(1), 10) + '. ' + b.q; card.appendChild(q);
       var a = document.createElement('div'); a.className = 'ans';
       a.style.color = 'var(--green)';
       a.textContent = '答案：' + optText(b, b.ans);
