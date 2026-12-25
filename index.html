@@ -92,7 +92,7 @@
   <button class="btn" id="b-short">简答抽背 · 26 题</button>
   <button class="btn" id="b-browse">背题速览</button>
   <div class="stat" id="stat"></div>
-  <div class="ver">v3.4</div>
+  <div class="ver">v3.5</div>
 </section>
 
 <!-- 刷题/模拟 -->
@@ -530,12 +530,15 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
     $('q-pos').textContent = (idx + 1) + ' / ' + n;
     $('q-bar').style.width = (idx / n * 100) + '%';
     $('q-tag').textContent = b.tag + (b.type === 'judge' ? ' · 判断' : '');
+    var codeQ = b.opts.some(function (o) {
+      return /<|%|\.(jsp|do)\b|request\.|response\.|session\.|@WebServlet|setString|setInt|getInt|removeAttribute|getHeader|invalidate|pstmt\./.test(o);
+    }) || /<|%|@\w+/.test(b.q);
+    $('q-text').classList.toggle('mono', codeQ);
     escMount($('q-text'), b.q);
     var box = $('q-opts'); box.innerHTML = '';
     b.opts.forEach(function (o, i) {
       var btn = document.createElement('button');
-      btn.className = 'opt' + (b.type === 'judge' ? ' judge' : '');
-      if (/<|%|\.(jsp|do)\b|request\.|response\.|session\.|@WebServlet|setString|getInt|removeAttribute|getHeader|invalidate/.test(o)) btn.classList.add('mono');
+      btn.className = 'opt' + (b.type === 'judge' ? ' judge' : '') + (codeQ ? ' mono' : '');
       btn.textContent = optText(b, i);
       btn.addEventListener('click', function () { pick(i, btn); });
       box.appendChild(btn);
@@ -671,10 +674,12 @@ JW_JUDGE.forEach(function (b) { b.opts = ['√ 正确', '× 错误']; });
       var tag = document.createElement('span'); tag.className = 'tag';
       tag.textContent = '#' + parseInt(b.id.slice(1), 10) + ' · ' + b.tag + (b.type === 'judge' ? ' · 判断' : ' · 单选');
       card.appendChild(tag);
-      var q = document.createElement('div'); q.className = 'qtext'; q.textContent = parseInt(b.id.slice(1), 10) + '. ' + b.q; card.appendChild(q);
-      var a = document.createElement('div'); a.className = 'ans';
+      var codeQ = b.opts.some(function (o) {
+        return /<|%|\.(jsp|do)\b|request\.|response\.|session\.|@WebServlet|setString|setInt|getInt|removeAttribute|getHeader|invalidate|pstmt\./.test(o);
+      }) || /<|%|@\w+/.test(b.q);
+      var q = document.createElement('div'); q.className = 'qtext' + (codeQ ? ' mono' : ''); q.textContent = parseInt(b.id.slice(1), 10) + '. ' + b.q; card.appendChild(q);
+      var a = document.createElement('div'); a.className = 'ans' + (codeQ ? ' mono' : '');
       a.style.color = 'var(--green)';
-      if (/<|%|request\.|response\.|session\.|@|setString|getInt|removeAttribute|invalidate/.test(optText(b, b.ans))) a.classList.add('mono');
       a.textContent = '答案：' + optText(b, b.ans);
       card.appendChild(a);
       var t = document.createElement('div'); t.className = 'tip'; t.textContent = '解析：' + b.tip; card.appendChild(t);
